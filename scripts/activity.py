@@ -22,7 +22,7 @@ NUMBER_INK = {0: (GREY, ".55"), 1: ("#e6edf3", "1"), 2: ("#e6edf3", "1"), 3: (BG
 NUMBER_SIZE = {1: "17.36", 2: "16.24", 3: "14", 4: "11"}
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"
 X0, Y0, STEP, CELL = 52, 84, 34, 28
-WIDTH, HEIGHT = 1878, 366
+HEIGHT = 366
 
 
 def calendar(login):
@@ -39,6 +39,10 @@ def calendar(login):
         days[date] = int(m.group(1).replace(",", "")) if m else 0
     if not days:
         raise SystemExit(f"no calendar found for {login}")
+    # If GitHub changes its markup, counts could silently read as 0: check them against the page's own total.
+    stated = re.search(r"([\d,]+)\s+contributions?\s+in the last year", html)
+    if not stated or int(stated.group(1).replace(",", "")) != sum(days.values()):
+        raise SystemExit(f"{login}: day counts add up to {sum(days.values())}, page says {stated and stated.group(1)}")
     return days
 
 
@@ -60,17 +64,18 @@ def main():
     nonzero = sorted(n for n in totals.values() if n)
     cuts = [nonzero[int(len(nonzero) * q)] for q in (0.25, 0.5, 0.75)] if nonzero else [0, 0, 0]
     total = sum(totals.values())
+    width = X0 + ((dt.date.fromisoformat(dates[-1]) - first).days // 7) * STEP + CELL + 30  # 1878 for 53 weeks
 
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{HEIGHT}" viewBox="0 0 {width} {HEIGHT}">',
         f"<style>.t{{font:600 14px {FONT}}}.b{{font:500 11px {FONT}}}</style>",
-        f'<rect width="{WIDTH}" height="{HEIGHT}" fill="{BG}" rx="8"/>',
-        f'<rect width="{WIDTH}" height="3" fill="{ACCENT}" rx="8"/>',
+        f'<rect width="{width}" height="{HEIGHT}" fill="{BG}" rx="8"/>',
+        f'<rect width="{width}" height="3" fill="{ACCENT}" rx="8"/>',
         f'<circle cx="32" cy="28" r="5" fill="{ACCENT}" opacity=".2"/><circle cx="32" cy="28" r="2.5" fill="{ACCENT}"/>',
         f'<text x="42" y="32" class="t" fill="{BLUE}">Contributions</text>',
-        f'<rect x="{WIDTH - 184}" y="14" width="160" height="22" rx="11" fill="{ACCENT}" opacity=".12"/>',
-        f'<text x="{WIDTH - 104}" y="29" text-anchor="middle" class="b" fill="{ACCENT}">{total:,} contributions</text>',
-        f'<line x1="24" y1="60" x2="{WIDTH - 24}" y2="60" stroke="{CARD_LINE}" stroke-width=".5"/>',
+        f'<rect x="{width - 184}" y="14" width="160" height="22" rx="11" fill="{ACCENT}" opacity=".12"/>',
+        f'<text x="{width - 104}" y="29" text-anchor="middle" class="b" fill="{ACCENT}">{total:,} contributions</text>',
+        f'<line x1="24" y1="60" x2="{width - 24}" y2="60" stroke="{CARD_LINE}" stroke-width=".5"/>',
     ]
     for label, row in (("Mon", 1), ("Wed", 3), ("Fri", 5)):
         out.append(f'<text x="42" y="{Y0 + row * STEP + 18}" text-anchor="end" font-family="{FONT}" font-size="11" fill="{GREY}">{label}</text>')
