@@ -34,9 +34,9 @@ I build products, and the distribution that gets them used. Currently deep in se
 
 ## GitHub Activity
 
-Most of my coding happens on my GrowthX account, [@udayangx](https://github.com/udayangx).
+All my coding, across my personal and GrowthX GitHub accounts.
 
-[![GitHub Contribution Graph](https://gitlyy.vercel.app/api/contribution?username=udayangx&hide_border=true&v=2)](https://github.com/udayangx)
+![GitHub Contribution Graph](activity.svg)
 
 ## What I'm Doing
 
