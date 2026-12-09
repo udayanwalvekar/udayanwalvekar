@@ -36,7 +36,7 @@ I build products, and the distribution that gets them used. Currently deep in se
 
 Most of my coding happens on my GrowthX account, [@udayangx](https://github.com/udayangx).
 
-[![GitHub Contribution Graph](https://gitlyy.vercel.app/api/contribution?username=udayangx&hide_border=true)](https://github.com/udayangx)
+[![GitHub Contribution Graph](https://gitlyy.vercel.app/api/contribution?username=udayangx&hide_border=true&v=2)](https://github.com/udayangx)
 
 ## What I'm Doing
 
