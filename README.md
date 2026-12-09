@@ -32,6 +32,12 @@ I build products, and the distribution that gets them used. Currently deep in se
 - 🤵 **[Alfred](https://github.com/udayanwalvekar/getalfred)** - A local AI assistant that runs on your Mac
 - 💻 **[LFG](https://github.com/udayanwalvekar/lfg)** - The only way to keep your Mac lid shut without compromise, without it throttling your performance
 
+## GitHub Activity
+
+Most of my coding happens on my GrowthX account, [@udayangx](https://github.com/udayangx).
+
+[![GitHub Contribution Graph](https://gitlyy.vercel.app/api/contribution?username=udayangx&hide_border=true)](https://github.com/udayangx)
+
 ## What I'm Doing
 
 - **Building [GrowthX](https://growthx.club)** - Co-founder & CEO
