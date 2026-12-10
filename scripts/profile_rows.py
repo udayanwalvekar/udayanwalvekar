@@ -227,7 +227,7 @@ SPACER = {"desk": f"rows/spacer-desk-{DESK['label']}.svg", "phone": "rows/spacer
 def tip(href, name):
     """Where a link goes, shown as a tooltip on hover (his "fix it", 10 Dec 2026, to the one hover GitHub allows)."""
     url = urllib.parse.urlparse(href)
-    host = url.netloc.removeprefix("www.")
+    host = url.hostname.removeprefix("www.") if url.hostname else href  # lower-case, no port
     if host == "github.com":
         return f"Open {name} on GitHub"
     if host == "udayan.co":
