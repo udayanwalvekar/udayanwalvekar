@@ -1,84 +1,23 @@
-# Hi, I'm Udayan 👋
+<!-- Drawn by scripts/profile_rows.py every morning, in udayan.co's look. Edit the script, not this file. -->
 
-📍 **Bengaluru** | 🛠️ **Builder** | 🚀 **Co-founder & CEO, [GrowthX](https://growthx.club)**
-
-I build products, and the distribution that gets them used. Currently deep in self-improving agents, inference, and community systems.
-
-![TypeScript](https://img.shields.io/badge/-TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Python](https://img.shields.io/badge/-Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![Shell](https://img.shields.io/badge/-Shell-000000?style=flat-square&logo=gnu-bash&logoColor=white)
-![Claude Code](https://img.shields.io/badge/-Claude_Code-D97757?style=flat-square&logo=claude&logoColor=white)
-![Codex](https://img.shields.io/badge/-Codex-121212?style=flat-square&logo=openai&logoColor=white)
-![macOS](https://img.shields.io/badge/-macOS-000000?style=flat-square&logo=apple&logoColor=white)
-
-## Start Here
-
-<!-- START-HERE:START -->
-- 📸 **[ClearShot](https://github.com/udayanwalvekar/clearshot)** (128 stars) - The best tool to help AI understand UI screenshots
-- 🤵 **[Alfred](https://github.com/udayanwalvekar/getalfred)** - A local AI assistant that runs on your Mac
-- 🔀 **[CCD](https://github.com/udayanwalvekar/ccd)** - Pools two or more Claude or Codex accounts and switches between them automatically
-<!-- START-HERE:END -->
-
-## Current Projects
-
-<!-- PROJECTS:START -->
-### Claude Code & Codex
-
-- 🔀 **[CCD](https://github.com/udayanwalvekar/ccd)** - Pools two or more Claude or Codex accounts and switches between them automatically
-- 🏷️ **[tidy](https://github.com/udayanwalvekar/tidy)** - Automatically names and colour-tags your Claude Code chats, and shows what each one is working on
-- 📸 **[ClearShot](https://github.com/udayanwalvekar/clearshot)** - The best tool to help AI understand UI screenshots
-- 🎓 **[Teach](https://github.com/udayanwalvekar/teach)** - Most beautiful learning sessions on everything you build with AI
-- 🧳 **[migrate-to-sarvam](https://github.com/udayanwalvekar/migrate-to-sarvam)** - Moves your Claude Code setup to Sarvam Code
-
-### Mac
-
-- 🤵 **[Alfred](https://github.com/udayanwalvekar/getalfred)** - A local AI assistant that runs on your Mac
-- 💻 **[LFG](https://github.com/udayanwalvekar/lfg)** - The only way to keep your Mac lid shut without compromise, without it throttling your performance
-<!-- PROJECTS:END -->
-
-## GitHub Activity
-
-All my coding, across my personal and GrowthX GitHub accounts.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/activity-dark.svg">
-  <img alt="Contribution graph across my personal and GrowthX GitHub accounts" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/activity-light.svg">
-</picture>
-
-## What I'm Doing
-
-- **Building [GrowthX](https://growthx.club)** - Co-founder & CEO
-- **Writing** - Notes on careers, building, and the work behind GrowthX at [udayan.co](https://udayan.co)
-- **[100 Days of Careers](https://udayan.co/100-days-of-careers/)** - A series about finding clarity and building a career on purpose
-
-## Latest Writing
-
-<!-- WRITING:START -->
-- [Can an AI model write another model's weights?](https://udayan.co/writing/weight-space-programming/)
-- [Why YC keeps asking for the same startups](https://udayan.co/writing/yc-requests-for-startups/)
-- [RIP Red Bull?](https://udayan.co/writing/enrji/)
-- [Inference engineering 101](https://udayan.co/writing/inference-engineering-101/)
-- [Voice AI inference 101](https://udayan.co/writing/voice-ai-inference-101/)
-<!-- WRITING:END -->
-
-## Connect
-
-[![X](https://img.shields.io/badge/-udayan__w-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/udayan_w)
-[![LinkedIn](https://img.shields.io/badge/-Udayan_Walvekar-0077B5?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/udayanw)
-[![Website](https://img.shields.io/badge/-udayan.co-FF5722?style=flat-square&logo=googlechrome&logoColor=white)](https://udayan.co)
-[![GrowthX](https://img.shields.io/badge/-GrowthX-0064FF?style=flat-square&logoColor=white)](https://growthx.club)
-[![GitHub](https://img.shields.io/badge/-Follow-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/udayanwalvekar)
-
----
-
-### Previously
-
-- Mid designer and dev, so turned into PM
-- Then built growth teams at Razorpay and Merkle
-
-<details>
-<summary>Random Facts</summary>
-
-- Music, food & fitness is therapy
-
-</details>
+<a href="https://udayan.co"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/banner/phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/banner/phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/banner/desk-dark.svg"><img alt="Udayan Walvekar" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/banner/desk-light.svg" align="top"></picture></a><br>
+<a href="https://growthx.club"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/01-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/01-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/01-desk-dark.svg"><img alt="Co-founder &amp; CEO, GrowthX" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/01-desk-light.svg" align="top"></picture></a><br>
+<a href="https://udayan.co/about/"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/02-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/02-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/02-desk-dark.svg"><img alt="About: I build products, and the distribution that gets them used. Currently deep in self-improving agents, inference, and community systems." src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/02-desk-light.svg" align="top"></picture></a><br>
+<a href="https://udayan.co/writing/weight-space-programming/"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/03-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/03-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/03-desk-dark.svg"><img alt="Can an AI model write another model&#x27;s weights?, Nov 2026" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/03-desk-light.svg" align="top"></picture></a><br>
+<a href="https://udayan.co/writing/yc-requests-for-startups/"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/04-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/04-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/04-desk-dark.svg"><img alt="Why YC keeps asking for the same startups, Nov 2026" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/04-desk-light.svg" align="top"></picture></a><br>
+<a href="https://udayan.co/writing/enrji/"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/05-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/05-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/05-desk-dark.svg"><img alt="RIP Red Bull?, Oct 2026" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/05-desk-light.svg" align="top"></picture></a><br>
+<a href="https://udayan.co/writing/inference-engineering-101/"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/06-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/06-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/06-desk-dark.svg"><img alt="Inference engineering 101, Sep 2026" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/06-desk-light.svg" align="top"></picture></a><br>
+<a href="https://udayan.co/writing/voice-ai-inference-101/"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/07-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/07-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/07-desk-dark.svg"><img alt="Voice AI inference 101, Sep 2026" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/07-desk-light.svg" align="top"></picture></a><br>
+<a href="https://udayan.co/100-days-of-careers/"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/08-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/08-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/08-desk-dark.svg"><img alt="100 days of careers, 27 essays" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/08-desk-light.svg" align="top"></picture></a><br>
+<a href="https://github.com/udayanwalvekar/ccd"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/09-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/09-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/09-desk-dark.svg"><img alt="CCD, Pools two or more Claude or Codex accounts and switches between them automatically" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/09-desk-light.svg" align="top"></picture></a><br>
+<a href="https://github.com/udayanwalvekar/tidy"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/10-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/10-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/10-desk-dark.svg"><img alt="tidy, Automatically names and colour-tags your Claude Code chats, and shows what each one is working on" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/10-desk-light.svg" align="top"></picture></a><br>
+<a href="https://github.com/udayanwalvekar/getalfred"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/11-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/11-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/11-desk-dark.svg"><img alt="Alfred, A local AI assistant that runs on your Mac" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/11-desk-light.svg" align="top"></picture></a><br>
+<a href="https://github.com/udayanwalvekar/lfg"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/12-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/12-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/12-desk-dark.svg"><img alt="LFG, The only way to keep your Mac lid shut without compromise, without it throttling your performance" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/12-desk-light.svg" align="top"></picture></a><br>
+<a href="https://github.com/udayanwalvekar/clearshot"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/13-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/13-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/13-desk-dark.svg"><img alt="ClearShot, The best tool to help AI understand UI screenshots" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/13-desk-light.svg" align="top"></picture></a><br>
+<a href="https://github.com/udayanwalvekar/teach"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/14-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/14-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/14-desk-dark.svg"><img alt="Teach, Most beautiful learning sessions on everything you build with AI" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/14-desk-light.svg" align="top"></picture></a><br>
+<a href="https://github.com/udayanwalvekar/migrate-to-sarvam"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/15-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/15-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/15-desk-dark.svg"><img alt="migrate-to-sarvam, Moves your Claude Code setup to Sarvam Code" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/15-desk-light.svg" align="top"></picture></a><br>
+<a href="https://github.com/udayanwalvekar/udayanwalvekar"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/16-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/16-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/16-desk-dark.svg"><img alt="14,120 contributions in the last year, across my personal and GrowthX accounts" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/16-desk-light.svg" align="top"></picture></a><br>
+<a href="https://github.com/udayanwalvekar/udayanwalvekar"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/17-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/17-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/17-desk-dark.svg"><img alt="Contribution squares for the last year" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/17-desk-light.svg" align="top"></picture></a><br>
+<a href="https://x.com/udayan_w"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/18-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/18-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/18-desk-dark.svg"><img alt="X, @udayan_w" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/18-desk-light.svg" align="top"></picture></a><br>
+<a href="https://www.linkedin.com/in/udayanw"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/19-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/19-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/19-desk-dark.svg"><img alt="LinkedIn, udayanw" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/19-desk-light.svg" align="top"></picture></a><br>
+<a href="https://udayan.co"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/20-phone-dark.svg"><source media="(max-width: 600px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/20-phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/20-desk-dark.svg"><img alt="Website, udayan.co" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/20-desk-light.svg" align="top"></picture></a>

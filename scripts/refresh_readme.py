@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Refresh the parts of README.md that should never be typed by hand.
+"""Readers for the profile: public repos (GitHub) and his line for each project (udayan.co's homepage).
+
+Since 10 Dec 2026 the README is drawn by profile_rows.py, which uses these readers. main() below refreshed the earlier
+markdown README between markers; that README is gone, so main() now stops at "no markers" and changes nothing.
+
+What it did:
 
 - Start Here and Current Projects: which public repos show and their order come from GitHub (most recently
   pushed first), with live star counts. Each project's line is read from udayan.co's homepage, so his words
@@ -51,6 +56,9 @@ def stop(message):
     sys.exit(1)
 
 
+SITE_CASING = {}  # capitalised line -> the line exactly as udayan.co's homepage prints it
+
+
 def site_lines():
     """His line for each project on udayan.co's homepage: ({repo: (name, line)}, {name: line}, {href: line})."""
     page = get(SITE + "/")
@@ -65,7 +73,8 @@ def site_lines():
         name, line = plain(name), plain(line)
         if not name or not line:
             continue
-        line = line[0].upper() + line[1:]
+        site_line, line = line, line[0].upper() + line[1:]
+        SITE_CASING[line] = site_line
         by_name[name] = line
         by_href[href] = line
         m = re.match(rf"https://github\.com/{USER}/([^/?#]+)/?$", href)
