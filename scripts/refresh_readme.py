@@ -41,15 +41,20 @@ def plain(fragment):
     return " ".join(text.split())
 
 
+def md(text):
+    """Text safe to put inside a markdown list line or link: brackets, tags and emphasis marks kept literal."""
+    return re.sub(r"([\\`*_\[\]<>])", r"\\\1", text)
+
+
 def stop(message):
     print(f"::error::{message}")
     sys.exit(1)
 
 
 def site_lines():
-    """His line for each project on udayan.co's homepage: ({repo: (name, line)}, {name: line})."""
+    """His line for each project on udayan.co's homepage: ({repo: (name, line)}, {name: line}, {href: line})."""
     page = get(SITE + "/")
-    by_repo, by_name = {}, {}
+    by_repo, by_name, by_href = {}, {}, {}
     rows = re.findall(
         r'<a class="home-row[^"]*"[^>]*href="([^"]+)"[^>]*><span class="home-name"[^>]*>([^<]+)'
         r'<span class="home-note"[^>]*><span class="home-comma"[^>]*>, </span>((?:(?!</a>).)*?)</span></span>',
@@ -62,12 +67,13 @@ def site_lines():
             continue
         line = line[0].upper() + line[1:]
         by_name[name] = line
+        by_href[href] = line
         m = re.match(rf"https://github\.com/{USER}/([^/?#]+)/?$", href)
         if m:
             by_repo[m.group(1)] = (name, line)
     if not by_repo:
         stop("udayan.co's homepage listed no projects; nothing changed")
-    return by_repo, by_name
+    return by_repo, by_name, by_href
 
 
 def public_repos(skip):
@@ -80,13 +86,17 @@ def public_repos(skip):
 
 def projects(config):
     """[(repo, title, emoji, group, line, stars)] in GitHub's order (most recently pushed first)."""
-    by_repo, by_name = site_lines()
+    by_repo, by_name, by_href = site_lines()
     out = []
     for repo in public_repos(set(config["skip"])):
         name, stars = repo["name"], repo["stargazers_count"]
         known = config["projects"].get(name)
         if known:
-            line = by_name.get(known["title"]) or (by_repo.get(name) or (None, None))[1]
+            line = (
+                (by_repo.get(name) or (None, None))[1]
+                or by_href.get(known.get("site_href"))
+                or by_name.get(known["title"])
+            )
             if not line:
                 stop(f"udayan.co has no line for {known['title']} ({name}); nothing changed")
             out.append((name, known["title"], known["emoji"], known["group"], line, stars))
@@ -106,7 +116,7 @@ def start_here(config, rows):
             stop(f"Start Here project {name} isn't public or has no line; nothing changed")
         _, title, emoji, _, line, stars = by_repo[name]
         count = f" ({stars:,} stars)" if stars >= config["stars_from"] else ""
-        lines.append(f"- {emoji} **[{title}](https://github.com/{USER}/{name})**{count} - {line}")
+        lines.append(f"- {emoji} **[{md(title)}](https://github.com/{USER}/{name})**{count} - {md(line)}")
     return "\n".join(lines)
 
 
@@ -117,7 +127,7 @@ def project_groups(config, rows):
         if not members:
             continue
         parts.append(f"### {group}\n")
-        parts.extend(f"- {e} **[{t}](https://github.com/{USER}/{n})** - {l}" for n, t, e, _, l, _ in members)
+        parts.extend(f"- {e} **[{md(t)}](https://github.com/{USER}/{n})** - {md(l)}" for n, t, e, _, l, _ in members)
         parts.append("")
     return "\n".join(parts).rstrip()
 
@@ -133,7 +143,7 @@ def writing():
     articles = [(SITE + href, plain(title)) for href, title in found if plain(title)]
     if not articles:
         stop("udayan.co/writing/ listed no articles; nothing changed")
-    return "\n".join(f"- [{title}]({url})" for url, title in articles[:WRITING_COUNT])
+    return "\n".join(f"- [{md(title)}]({url})" for url, title in articles[:WRITING_COUNT])
 
 
 def fill(readme, name, body):

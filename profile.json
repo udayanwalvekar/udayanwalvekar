@@ -1,5 +1,5 @@
 {
-  "_about": "How the profile README shows each project. The words are not here: each line is read from udayan.co's homepage every morning (his words, one place). Which public repos show, their order (most recently pushed first) and their star counts come from GitHub. A new public repo shows under the last group once udayan.co has a line for it; until then the run warns.",
+  "_about": "How the profile README shows each project. The words are not here (site_href: where a project's udayan.co row links, when that isn't its GitHub repo): each line is read from udayan.co's homepage every morning (his words, one place). Which public repos show, their order (most recently pushed first) and their star counts come from GitHub. A new public repo shows under the last group once udayan.co has a line for it; until then the run warns.",
   "start_here": ["clearshot", "getalfred", "ccd"],
   "stars_from": 10,
   "groups": ["Claude Code & Codex", "Mac", "More"],
@@ -9,7 +9,7 @@
     "tidy": { "title": "tidy", "emoji": "🏷️", "group": "Claude Code & Codex" },
     "teach": { "title": "Teach", "emoji": "🎓", "group": "Claude Code & Codex" },
     "migrate-to-sarvam": { "title": "migrate-to-sarvam", "emoji": "🧳", "group": "Claude Code & Codex" },
-    "getalfred": { "title": "Alfred", "emoji": "🤵", "group": "Mac" },
+    "getalfred": { "title": "Alfred", "emoji": "🤵", "group": "Mac", "site_href": "/alfred/setup/" },
     "lfg": { "title": "LFG", "emoji": "💻", "group": "Mac" }
   },
   "new_project_emoji": "🧩",
