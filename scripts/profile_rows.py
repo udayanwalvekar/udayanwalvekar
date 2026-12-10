@@ -2,8 +2,9 @@
 """Draw the profile in udayan.co's own look, filling GitHub's README column, and write README.md.
 
 GitHub doesn't let a README carry its own styles, so each row (benji.org's construction, as on udayan.co: labels in a
-left column; projects as a name with its line below, other lists one item per row) is drawn as a picture and wrapped in its own link. Every row comes in four
-versions: laptop and phone, light and dark; GitHub shows the one that fits.
+left column; projects as a name with its line below, other lists one item per row) is drawn as a picture. Only list
+items are links, each as wide as its words on a laptop. Every picture comes in four versions: laptop and phone, light
+and dark; GitHub shows the one that fits.
 
 His words, 10 Dec 2026 (evening): "Reduce the font size to be normal. Don't do black and white. Do all white
 everywhere ... emojis, just like [steipete] for the project section ... all like DM mono font ... contributions can
@@ -23,6 +24,7 @@ Content is read live every morning: projects and their lines (GitHub + udayan.co
 
 import base64
 import datetime as dt
+import math
 import hashlib
 import html
 import io
@@ -72,8 +74,12 @@ THEMES = {
 }
 
 
+DM_LETTERS = set(TTFont(FONT_FILE).getBestCmap())
+
+
 def width(text, L):
-    return len(text) * ADVANCE * L["size"]
+    # a letter DM Mono lacks (an emoji, ★, CJK) is drawn by a wider fallback font: count it as 1.3 of the type size
+    return sum(ADVANCE if ord(ch) in DM_LETTERS else 1.3 for ch in text) * L["size"]
 
 
 def _serif_metrics():
@@ -114,10 +120,12 @@ def wrap(text, limit, L, measure=width):
 
 
 class Row:
-    """One clickable picture: a link, alt text, and a drawing per layout: (width, height, body(theme))."""
+    """One picture, a link or not: href, alt text, and a drawing per layout: (width, height, body(theme))."""
 
-    def __init__(self, href, alt):
-        self.href, self.alt, self.draw, self.src, self.serif = href, alt, {}, None, False
+    def __init__(self, href, alt, br=True):
+        # href None: not a link (GitHub leaves an unlinked picture unclickable). br False: the next picture sits beside
+        # this one. shared: a fixed file for a layout instead of a drawing (the blank spacer of the label column).
+        self.href, self.alt, self.br, self.draw, self.src, self.serif, self.shared = href, alt, br, {}, None, False, {}
 
 
 def text_line(x, y, text, t):
@@ -196,7 +204,7 @@ def listed(url, prefix):
 
 writing = listed("https://udayan.co/writing/", "/writing/")[:5]
 essays = listed("https://udayan.co/100-days-of-careers/", "/100-days-of-careers/")
-_cmap = TTFont(FONT_FILE).getBestCmap()
+_cmap = DM_LETTERS
 _missing = {ch for text in [t for _, t in writing + essays] + [f"{p[1]}, {p[4]}" for p in projects]
             for ch in text if ord(ch) not in _cmap and not ch.isspace()}
 if _missing:
@@ -210,51 +218,71 @@ for login in activity.ACCOUNTS:
 
 # ---------- rows ----------
 rows = []
+# label column on a laptop, nothing on a phone; the width is in the name, so a changed width gets a new address
+SPACER = {"desk": f"rows/spacer-desk-{DESK['label']}.svg", "phone": "rows/spacer-phone-0.svg"}
 
 
-def section(label, items, gap=True, pad=None):
-    """items: (href, alt, text or [paragraph, ...], icon or None). One row each; the section's label sits on the first.
-    Laptop: label in the left column, the text wrapping beside it. Phone: label above the list.
-    Paragraphs stack (each starts a new line); pad: space above and below each item, if not the layout's own."""
+def section(label, items, pad=None):
+    """A list of links, each clickable only on its own words (his words, 10 Dec 2026: "why is the full page clickable?").
+
+    items: (href, alt, text or [paragraph, ...], icon or None). Paragraphs stack; pad: space above and below each item
+    if not the layout's own. Each item is two pictures side by side: the label column (the section's label on the first
+    item, a blank spacer after it; not a link) and the item itself, as wide as its words on a laptop. A head row before
+    them holds the space between sections, and on a phone the label above the list."""
+    head = Row(None, label)
+    for L in LAYOUTS:
+        if L is DESK:
+            head.draw["desk"] = (L["w"], L["gap"], lambda t: "")
+        else:
+            head.draw["phone"] = (L["w"], L["gap"] + L["pad"] + L["lh"] + 6,
+                                  lambda t, L=L: text_line(0, L["gap"] + L["pad"] + L["base"], label, t))
+    rows.append(head)
     for i, (href, alt, text, icon) in enumerate(items):
         first, end = i == 0, i == len(items) - 1
-        last = gap and end
-        row = Row(href, alt)
+        side, item = Row(None, "", br=False), Row(href, alt)
+        side.shared = {"phone": SPACER["phone"]} if first else dict(SPACER)
         for L in LAYOUTS:
             p = L["pad"] if pad is None else pad[L["key"]]
             above, below = (L["pad"] if first else p), (L["pad"] if end else p)  # the section's outer edges stay as elsewhere
-            x = L["label"] + (L["icon"] if icon else 0)
-            lines = [ln for para in ([text] if isinstance(text, str) else text) for ln in wrap(para, L["w"] - x, L)]
-            top = (L["pad"] + L["lh"] + 6) if first and L is PHONE else 0
-            h = top + above + below + L["lh"] * len(lines) + (L["gap"] if last else 0)
+            ix = L["icon"] if icon else 0
+            lines = [ln for para in ([text] if isinstance(text, str) else text)
+                     for ln in wrap(para, L["w"] - L["label"] - ix, L)]
+            h = above + below + L["lh"] * len(lines)
+            y0 = above + L["base"]
+            if L is DESK and first:
+                side.draw["desk"] = (L["label"], h, lambda t, y0=y0: text_line(0, y0, label, t))
+            # a phone keeps the full row width, so every phone row scales alike and the whole row is one tap target
+            # a little room past the last letter, so a fallback glyph or rounding never clips it
+            w = min(math.ceil(ix + max(width(ln, L) for ln in lines)) + 4, L["w"] - L["label"]) if L is DESK else L["w"]
 
-            def body(t, L=L, above=above, x=x, lines=lines, top=top, first=first, icon=icon):
-                y0 = top + above + L["base"]
-                out = [text_line(0, (L["pad"] + L["base"]) if L is PHONE else y0, label, t)] if first else []
-                if icon:
-                    out.append(emoji(L["label"], y0, icon))
-                out += [text_line(x, y0 + L["lh"] * k, ln, t) for k, ln in enumerate(lines)]
+            def body(t, L=L, y0=y0, ix=ix, lines=lines, icon=icon):
+                out = [emoji(0, y0, icon)] if icon else []
+                out += [text_line(ix, y0 + L["lh"] * k, ln, t) for k, ln in enumerate(lines)]
                 return "".join(out)
-            row.draw[L["key"]] = (L["w"], h, body)
-        rows.append(row)
+            item.draw[L["key"]] = (w, h, body)
+        rows.extend([side, item])
 
 
 # 1. His name as a CLI banner (FIGlet "ANSI Shadow" in Claude Code's orange), drawn once by scripts/build_banner.py
-banner = Row("https://udayan.co", "Udayan Walvekar")
+banner = Row(None, "Udayan Walvekar")
 banner.src = "banner/"
 rows.append(banner)
 
-# 2. The role, then the statement and its note, then udayan.co's hairline
-role = Row("https://growthx.club", "Co-founder & CEO, GrowthX")
+# 2. The role, then the statement and its note, then udayan.co's hairline. Not links. The role is in the intro's
+#    Instrument Serif too (his words, 10 Dec 2026: "make title also instrument").
+role = Row(None, "Co-founder & CEO, GrowthX")
+role.serif = True
 for L in LAYOUTS:
-    def body(t, L=L):
-        return text_line(0, 18 + L["base"], "Co-founder & CEO, GrowthX", t)
-    role.draw[L["key"]] = (L["w"], 18 + L["lh"] + 10, body)  # a little air: the role and statement share one colour now
+    lh, base, _ = serif_layout(L)
+
+    def body(t, base=base):
+        return text_line(0, 18 + base, "Co-founder & CEO, GrowthX", t)
+    role.draw[L["key"]] = (L["w"], 18 + lh + 6, body)  # a little air between the role and the statement
 rows.append(role)
 
 statement = "I build products, and the distribution that gets them used."
 note = "Currently deep in self-improving agents, inference, and community systems."
-intro = Row("https://udayan.co/about/", f"{statement} {note}")
+intro = Row(None, f"{statement} {note}")
 intro.serif = True
 for L in LAYOUTS:
     lh, base, measure = serif_layout(L)
@@ -270,8 +298,18 @@ rows.append(intro)
 # 3. Activity first ("contributions can come on top"): the count, then the year's squares in GitHub's own colours
 total = sum(totals.values())
 count = f"{total:,} contributions in the last year, across my personal and GrowthX accounts"
-section("Activity", [(f"https://github.com/{USER}/{USER}", count, count, None)], gap=False)
-squares = Row(f"https://github.com/{USER}/{USER}", "Contribution squares for the last year")
+counted = Row(None, count)  # not a link: label and count in one full-width picture
+for L in LAYOUTS:
+    lines = wrap(count, L["w"] - L["label"], L)
+    top = (L["pad"] + L["lh"] + 6) if L is PHONE else 0
+
+    def body(t, L=L, lines=lines, top=top):
+        y0 = top + L["pad"] + L["base"]
+        out = [text_line(0, (L["pad"] + L["base"]) if L is PHONE else y0, "Activity", t)]
+        return "".join(out + [text_line(L["label"], y0 + L["lh"] * k, ln, t) for k, ln in enumerate(lines)])
+    counted.draw[L["key"]] = (L["w"], top + L["pad"] * 2 + L["lh"] * len(lines), body)
+rows.append(counted)
+squares = Row(None, "Contribution squares for the last year")
 dates = sorted(totals)
 start = dt.date.fromisoformat(dates[0])
 start -= dt.timedelta(days=(start.weekday() + 1) % 7)
@@ -293,7 +331,7 @@ for L in LAYOUTS:
         return "".join(
             f'<rect x="{x + col * step + .5:.2f}" y="{L["pad"] + 4 + row * step + .5:.2f}" width="{size - 1:.2f}" '
             f'height="{size - 1:.2f}" rx="{r}" fill="{t["levels"][lv]}" stroke="{t["cell_line"]}"/>' for col, row, lv in cells)
-    squares.draw[L["key"]] = (L["w"], round(L["pad"] + 4 + 6 * step + size + L["pad"] + L["gap"], 2), body)
+    squares.draw[L["key"]] = (L["w"], round(L["pad"] + 4 + 6 * step + size + L["pad"], 2), body)  # gap: next head
 rows.append(squares)
 
 # 4. Projects (GitHub order: most recently worked on first), each with its emoji, as steipete's profile does.
@@ -314,7 +352,7 @@ section("Elsewhere", [
     ("https://www.linkedin.com/in/udayanw", "LinkedIn, udayanw", "LinkedIn, udayanw", None),
     ("https://www.instagram.com/udayanwalvekar/", "Instagram, udayanwalvekar", "Instagram, udayanwalvekar", None),
     ("https://udayan.co", "Website, udayan.co", "Website, udayan.co", None),
-], gap=False)
+])
 
 # ---------- write ----------
 out_dir = os.path.join(ROOT, "rows")
@@ -322,11 +360,16 @@ os.makedirs(out_dir, exist_ok=True)
 for f in os.listdir(out_dir):
     if f.endswith(".svg"):
         os.remove(os.path.join(out_dir, f))
+for key, w in (("desk", DESK["label"]), ("phone", 0)):  # blank, not a link: the label column beside a list item
+    with open(os.path.join(ROOT, SPACER[key]), "w", encoding="utf-8") as f:
+        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="1" viewBox="0 0 {w} 1"/>')
 html_rows = []
 for i, row in enumerate(rows):
     names = {}
     for L in LAYOUTS:
         if L["key"] not in row.draw:
+            if L["key"] in row.shared:
+                names.update({f"{L['key']}-{theme}.svg": row.shared[L["key"]] for theme in THEMES})
             continue
         w, h, body = row.draw[L["key"]]
         for theme, t in THEMES.items():
@@ -339,12 +382,12 @@ for i, row in enumerate(rows):
     def url(name, row=row, names=names):
         return RAW + (row.src + name if row.src else names[name])
     phone = f"(max-width: {PHONE_UPTO}px)"
-    html_rows.append(
-        f'<a href="{esc(row.href)}"><picture>'
-        f'<source media="(prefers-color-scheme: dark) and {phone}" srcset="{url("phone-dark.svg")}">'
-        f'<source media="{phone}" srcset="{url("phone-light.svg")}">'
-        f'<source media="(prefers-color-scheme: dark)" srcset="{url("desk-dark.svg")}">'
-        f'<img alt="{esc(row.alt)}" src="{url("desk-light.svg")}" align="top"></picture></a><br>\n')
+    picture = (f'<picture>'
+               f'<source media="(prefers-color-scheme: dark) and {phone}" srcset="{url("phone-dark.svg")}">'
+               f'<source media="{phone}" srcset="{url("phone-light.svg")}">'
+               f'<source media="(prefers-color-scheme: dark)" srcset="{url("desk-dark.svg")}">'
+               f'<img alt="{esc(row.alt)}" src="{url("desk-light.svg")}" align="top"></picture>')
+    html_rows.append((f'<a href="{esc(row.href)}">{picture}</a>' if row.href else picture) + ("<br>\n" if row.br else ""))
 body_html = "".join(html_rows)
 if body_html.endswith("<br>\n"):
     body_html = body_html[: -len("<br>\n")]
