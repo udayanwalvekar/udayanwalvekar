@@ -110,7 +110,7 @@ def font_face(letters):
     """@font-face carrying only these letters of DM Mono (a picture on GitHub can't load a font from anywhere else)."""
     key = "".join(sorted(set(letters)))
     if key not in FACES:
-        font = TTFont(FONT_FILE)
+        font = TTFont(FONT_FILE, recalcTimestamp=False)  # same letters, same bytes: an unchanged row keeps its name
         options = subset.Options()
         options.hinting = False
         sub = subset.Subsetter(options)
@@ -167,7 +167,8 @@ def listed(url, prefix):
 writing = listed("https://udayan.co/writing/", "/writing/")[:5]
 essays = listed("https://udayan.co/100-days-of-careers/", "/100-days-of-careers/")
 _cmap = TTFont(FONT_FILE).getBestCmap()
-_missing = {ch for _, title in writing + essays for ch in title if ord(ch) not in _cmap and not ch.isspace()}
+_missing = {ch for text in [t for _, t in writing + essays] + [f"{p[1]}, {p[4]}" for p in projects]
+            for ch in text if ord(ch) not in _cmap and not ch.isspace()}
 if _missing:
     print(f"::warning::DM Mono has no {''.join(sorted(_missing))}; those letters fall back to another font")
 
@@ -181,7 +182,8 @@ def lower_first(line):
     """The line as udayan.co's homepage prints it after "Name, " (its own casing); a guess only if it isn't known."""
     if line in rr.SITE_CASING:
         return rr.SITE_CASING[line]
-    return line[0].lower() + line[1:] if len(line) > 1 and not line[1].isupper() else line
+    word = line.split()[0]
+    return line if any(c.isupper() for c in word[1:]) else line[0].lower() + line[1:]  # "GitHub", "AI" kept
 
 
 # ---------- rows ----------

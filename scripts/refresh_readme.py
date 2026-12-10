@@ -98,8 +98,8 @@ def description_line(repo):
     text = " ".join((repo.get("description") or "").split())
     if not text:
         return None
-    first = re.split(r"(?<=[.!?])\s", text)[0].rstrip(".")
-    return first[0].upper() + first[1:]
+    first = re.split(r"(?<!\be\.g\.)(?<!\bi\.e\.)(?<=[.!?])\s+", text)[0].rstrip(". ")  # "e.g. x" stays whole
+    return first[0].upper() + first[1:] if first else None
 
 
 def projects(config):
@@ -118,6 +118,8 @@ def projects(config):
             or by_href.get(known.get("site_href"))
             or by_name.get(title)
         )
+        if not line and known and known.get("line") != "github":
+            stop(f"udayan.co has no line for {title} ({name}); nothing changed")  # its row changed or went away
         if not line:
             line = description_line(repo)
             if line:
