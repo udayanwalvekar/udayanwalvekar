@@ -1,7 +1,7 @@
-name: Activity graph
+name: Refresh profile
 
-# Redraws activity.svg every day: one graph adding up the public calendars of
-# udayanwalvekar, udayangx and gxt-admin (scripts/activity.py). No secrets needed.
+# Every morning: redraw the activity graph, and refresh the README's projects, star counts and writing
+# from GitHub and udayan.co. Commits only when something changed.
 on:
   schedule:
     - cron: "30 0 * * *" # 06:00 IST
@@ -11,19 +11,28 @@ permissions:
   contents: write
 
 jobs:
-  draw:
+  refresh:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
       - name: Draw the graph
         run: |
           python3 scripts/activity.py > "$RUNNER_TEMP/activity.svg"
           mv "$RUNNER_TEMP/activity.svg" activity.svg
-      - name: Commit it if it changed
+
+      - name: Refresh the README lists
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/refresh_readme.py
+
+      - name: Commit what changed
+        if: ${{ !cancelled() }}
         run: |
-          if git diff --quiet -- activity.svg; then echo "No change"; exit 0; fi
+          if git diff --quiet -- activity.svg README.md; then echo "No change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add activity.svg
-          git commit -m "Update activity graph"
+          git add activity.svg README.md
+          git commit -m "Refresh profile"
           git push

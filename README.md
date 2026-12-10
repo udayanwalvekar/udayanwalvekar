@@ -13,17 +13,20 @@ I build products, and the distribution that gets them used. Currently deep in se
 
 ## Start Here
 
-- 📸 **[ClearShot](https://github.com/udayanwalvekar/clearshot)** (100+ stars) - The best tool to help AI understand UI screenshots
+<!-- START-HERE:START -->
+- 📸 **[ClearShot](https://github.com/udayanwalvekar/clearshot)** (128 stars) - The best tool to help AI understand UI screenshots
 - 🤵 **[Alfred](https://github.com/udayanwalvekar/getalfred)** - A local AI assistant that runs on your Mac
 - 🔀 **[CCD](https://github.com/udayanwalvekar/ccd)** - Pools two or more Claude or Codex accounts and switches between them automatically
+<!-- START-HERE:END -->
 
 ## Current Projects
 
+<!-- PROJECTS:START -->
 ### Claude Code & Codex
 
-- 📸 **[ClearShot](https://github.com/udayanwalvekar/clearshot)** - The best tool to help AI understand UI screenshots
 - 🔀 **[CCD](https://github.com/udayanwalvekar/ccd)** - Pools two or more Claude or Codex accounts and switches between them automatically
 - 🏷️ **[tidy](https://github.com/udayanwalvekar/tidy)** - Automatically names and colour-tags your Claude Code chats, and shows what each one is working on
+- 📸 **[ClearShot](https://github.com/udayanwalvekar/clearshot)** - The best tool to help AI understand UI screenshots
 - 🎓 **[Teach](https://github.com/udayanwalvekar/teach)** - Most beautiful learning sessions on everything you build with AI
 - 🧳 **[migrate-to-sarvam](https://github.com/udayanwalvekar/migrate-to-sarvam)** - Moves your Claude Code setup to Sarvam Code
 
@@ -31,6 +34,7 @@ I build products, and the distribution that gets them used. Currently deep in se
 
 - 🤵 **[Alfred](https://github.com/udayanwalvekar/getalfred)** - A local AI assistant that runs on your Mac
 - 💻 **[LFG](https://github.com/udayanwalvekar/lfg)** - The only way to keep your Mac lid shut without compromise, without it throttling your performance
+<!-- PROJECTS:END -->
 
 ## GitHub Activity
 
@@ -46,11 +50,13 @@ All my coding, across my personal and GrowthX GitHub accounts.
 
 ## Latest Writing
 
+<!-- WRITING:START -->
 - [Can an AI model write another model's weights?](https://udayan.co/writing/weight-space-programming/)
 - [Why YC keeps asking for the same startups](https://udayan.co/writing/yc-requests-for-startups/)
 - [RIP Red Bull?](https://udayan.co/writing/enrji/)
-- [Voice AI inference 101](https://udayan.co/writing/voice-ai-inference-101/)
 - [Inference engineering 101](https://udayan.co/writing/inference-engineering-101/)
+- [Voice AI inference 101](https://udayan.co/writing/voice-ai-inference-101/)
+<!-- WRITING:END -->
 
 ## Connect
 
