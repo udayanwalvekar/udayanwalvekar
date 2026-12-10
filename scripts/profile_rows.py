@@ -2,7 +2,7 @@
 """Draw the profile in udayan.co's own look, filling GitHub's README column, and write README.md.
 
 GitHub doesn't let a README carry its own styles, so each row (benji.org's construction, as on udayan.co: labels in a
-left column, "Name, what it is" rows) is drawn as a picture and wrapped in its own link. Every row comes in four
+left column; projects as a name with its line below, other lists one item per row) is drawn as a picture and wrapped in its own link. Every row comes in four
 versions: laptop and phone, light and dark; GitHub shows the one that fits.
 
 His words, 10 Dec 2026 (evening): "Reduce the font size to be normal. Don't do black and white. Do all white
@@ -178,33 +178,28 @@ for login in activity.ACCOUNTS:
         totals[date] = totals.get(date, 0) + n
 
 
-def lower_first(line):
-    """The line as udayan.co's homepage prints it after "Name, " (its own casing); a guess only if it isn't known."""
-    if line in rr.SITE_CASING:
-        return rr.SITE_CASING[line]
-    word = line.split()[0]
-    return line if any(c.isupper() for c in word[1:]) else line[0].lower() + line[1:]  # "GitHub", "AI" kept
-
-
 # ---------- rows ----------
 rows = []
 
 
-def section(label, items, gap=True):
-    """items: (href, alt, text, icon or None). One row each; the section's label sits on the first.
-    Laptop: label in the left column, the text wrapping beside it. Phone: label above the list."""
+def section(label, items, gap=True, pad=None):
+    """items: (href, alt, text or [paragraph, ...], icon or None). One row each; the section's label sits on the first.
+    Laptop: label in the left column, the text wrapping beside it. Phone: label above the list.
+    Paragraphs stack (each starts a new line); pad: space above and below each item, if not the layout's own."""
     for i, (href, alt, text, icon) in enumerate(items):
-        first, last = i == 0, gap and i == len(items) - 1
+        first, end = i == 0, i == len(items) - 1
+        last = gap and end
         row = Row(href, alt)
         for L in LAYOUTS:
+            p = L["pad"] if pad is None else pad[L["key"]]
+            above, below = (L["pad"] if first else p), (L["pad"] if end else p)  # the section's outer edges stay as elsewhere
             x = L["label"] + (L["icon"] if icon else 0)
-            lines = wrap(text, L["w"] - x, L)
+            lines = [ln for para in ([text] if isinstance(text, str) else text) for ln in wrap(para, L["w"] - x, L)]
             top = (L["pad"] + L["lh"] + 6) if first and L is PHONE else 0
-            n = len(lines)
-            h = top + L["pad"] * 2 + L["lh"] * n + (L["gap"] if last else 0)
+            h = top + above + below + L["lh"] * len(lines) + (L["gap"] if last else 0)
 
-            def body(t, L=L, x=x, lines=lines, top=top, first=first, icon=icon):
-                y0 = top + L["pad"] + L["base"]
+            def body(t, L=L, above=above, x=x, lines=lines, top=top, first=first, icon=icon):
+                y0 = top + above + L["base"]
                 out = [text_line(0, (L["pad"] + L["base"]) if L is PHONE else y0, label, t)] if first else []
                 if icon:
                     out.append(emoji(L["label"], y0, icon))
@@ -269,9 +264,11 @@ for L in LAYOUTS:
     squares.draw[L["key"]] = (L["w"], round(L["pad"] + 4 + 6 * step + size + L["pad"] + L["gap"], 2), body)
 rows.append(squares)
 
-# 4. Projects (GitHub order: most recently worked on first), each with its emoji, as steipete's profile does
-section("Projects", [(f"https://github.com/{USER}/{repo}", f"{title}, {line}", f"{title}, {lower_first(line)}", icon)
-                     for repo, title, icon, _, line, _ in projects])
+# 4. Projects (GitHub order: most recently worked on first), each with its emoji, as steipete's profile does.
+#    The name alone, its line below in sentence case, and more space between projects than elsewhere (his words,
+#    10 Dec 2026: "CCD, no comma, and then one line below it ... increase in projects only, only in projects").
+section("Projects", [(f"https://github.com/{USER}/{repo}", f"{title}. {line}", [title, line], icon)
+                     for repo, title, icon, _, line, _ in projects], pad={"desk": 12, "phone": 11})
 
 # 5. Writing: the newest articles (no dates)
 section("Writing", [(url, title, title, None) for url, title in writing])

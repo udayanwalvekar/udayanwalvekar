@@ -56,7 +56,10 @@ def stop(message):
     sys.exit(1)
 
 
-SITE_CASING = {}  # capitalised line -> the line exactly as udayan.co's homepage prints it
+def capitalise(line):
+    """Sentence case for a line shown on its own; a first word like macOS, iOS or GitHub is kept as written."""
+    word = line.split()[0]
+    return line if any(c.isupper() for c in word[1:]) or word[:1].islower() and word[1:2].isupper() else line[0].upper() + line[1:]
 
 
 def site_lines():
@@ -73,8 +76,7 @@ def site_lines():
         name, line = plain(name), plain(line)
         if not name or not line:
             continue
-        site_line, line = line, line[0].upper() + line[1:]
-        SITE_CASING[line] = site_line
+        line = capitalise(line)
         by_name[name] = line
         by_href[href] = line
         m = re.match(rf"https://github\.com/{USER}/([^/?#]+)/?$", href)
@@ -99,7 +101,7 @@ def description_line(repo):
     if not text:
         return None
     first = re.split(r"(?<!\be\.g\.)(?<!\bi\.e\.)(?<=[.!?])\s+", text)[0].rstrip(". ")  # "e.g. x" stays whole
-    return first[0].upper() + first[1:] if first else None
+    return capitalise(first) if first else None
 
 
 def projects(config):
