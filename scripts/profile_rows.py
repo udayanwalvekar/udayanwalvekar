@@ -17,6 +17,7 @@ Content is read live every morning: projects and their lines (GitHub + udayan.co
 """
 
 import datetime as dt
+import hashlib
 import html
 import json
 import os
@@ -31,7 +32,10 @@ import refresh_readme as rr  # noqa: E402
 
 USER = "udayanwalvekar"
 BRANCH = sys.argv[1] if len(sys.argv) > 1 else "main"
-RAW = f"https://github.com/{USER}/{USER}/raw/{BRANCH}/rows/"
+# GitHub's file servers keep copies for 5 minutes (and different servers disagree for a while), so each row file's
+# name carries a tag from its content: a changed picture gets a new address and shows at once. (A ?v= tag doesn't
+# survive GitHub's /raw/ redirect, and direct raw.githubusercontent.com images get pulled out of their <picture>.)
+RAW = f"https://github.com/{USER}/{USER}/raw/{BRANCH}/"
 FONT = json.load(open(os.path.join(HERE, "font14.json"), encoding="utf-8"))  # measured at 14px; scaled per size
 FAMILY = "ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 PHONE_UPTO = 1279  # px of screen; from 1280 up GitHub's README column is 829-846px (a 16px scrollbar takes some), so 820 fits
@@ -189,7 +193,7 @@ def section(label, items, gap=True, above=0):
 
 # 1. His name as a CLI banner (FIGlet "ANSI Shadow" in Claude Code's orange), drawn once by scripts/build_banner.py
 banner = Row("https://udayan.co", "Udayan Walvekar")
-banner.src = f"https://github.com/{USER}/{USER}/raw/{BRANCH}/banner/"
+banner.src = "banner/"
 rows.append(banner)
 
 # 2. The role, then the statement and its note, then udayan.co's hairline (the old About section, now the intro)
@@ -297,21 +301,27 @@ for f in os.listdir(out_dir):
         os.remove(os.path.join(out_dir, f))
 html_rows = []
 for i, row in enumerate(rows):
+    names = {}
     for L in LAYOUTS:
         if L["key"] not in row.draw:
             continue
         w, h, body = row.draw[L["key"]]
         for theme, t in THEMES.items():
-            with open(os.path.join(out_dir, f"{i:02d}-{L['key']}-{theme}.svg"), "w", encoding="utf-8") as f:
-                f.write(svg(L, w, h, body, t, i))
-    base = row.src or f"{RAW}{i:02d}-"
+            content = svg(L, w, h, body, t, i)
+            name = f"{i:02d}-{L['key']}-{theme}-{hashlib.sha1(content.encode()).hexdigest()[:8]}.svg"
+            with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
+                f.write(content)
+            names[f"{L['key']}-{theme}.svg"] = "rows/" + name
+
+    def url(name, row=row, names=names):
+        return RAW + (row.src + name if row.src else names[name])
     phone = f"(max-width: {PHONE_UPTO}px)"
     html_rows.append(
         f'<a href="{esc(row.href)}"><picture>'
-        f'<source media="(prefers-color-scheme: dark) and {phone}" srcset="{base}phone-dark.svg">'
-        f'<source media="{phone}" srcset="{base}phone-light.svg">'
-        f'<source media="(prefers-color-scheme: dark)" srcset="{base}desk-dark.svg">'
-        f'<img alt="{esc(row.alt)}" src="{base}desk-light.svg" align="top"></picture></a>'
+        f'<source media="(prefers-color-scheme: dark) and {phone}" srcset="{url("phone-dark.svg")}">'
+        f'<source media="{phone}" srcset="{url("phone-light.svg")}">'
+        f'<source media="(prefers-color-scheme: dark)" srcset="{url("desk-dark.svg")}">'
+        f'<img alt="{esc(row.alt)}" src="{url("desk-light.svg")}" align="top"></picture></a>'
         + ("" if row.inline else "<br>\n"))
 body_html = "".join(html_rows)
 if body_html.endswith("<br>\n"):
