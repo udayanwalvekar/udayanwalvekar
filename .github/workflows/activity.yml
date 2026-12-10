@@ -18,8 +18,8 @@ jobs:
 
       - name: Draw the graph
         run: |
-          python3 scripts/activity.py > "$RUNNER_TEMP/activity.svg"
-          mv "$RUNNER_TEMP/activity.svg" activity.svg
+          python3 scripts/activity.py "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/activity-light.svg" "$RUNNER_TEMP/activity-dark.svg" .
 
       - name: Refresh the README lists
         if: ${{ !cancelled() }}
@@ -30,9 +30,9 @@ jobs:
       - name: Commit what changed
         if: ${{ !cancelled() }}
         run: |
-          if git diff --quiet -- activity.svg README.md; then echo "No change"; exit 0; fi
+          if git diff --quiet -- activity-light.svg activity-dark.svg README.md; then echo "No change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add activity.svg README.md
+          git add activity-light.svg activity-dark.svg README.md
           git commit -m "Refresh profile"
           git push
