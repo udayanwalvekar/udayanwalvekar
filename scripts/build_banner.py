@@ -90,9 +90,9 @@ def draw(lines, x0, y0, cw, ch, t, block=None, shadow=None):
 
 
 def banner(font, layout, theme, colour=None):
-    """layout: desk1 (one line, 580 wide), desk2 (two lines, 580), phone (two lines, 320)."""
+    """layout: desk1 (one line, 840 wide), desk2 (two lines, 840), phone (two lines, 320)."""
     t = THEMES[theme]
-    width = 320 if layout == "phone" else 580
+    width = 320 if layout == "phone" else 840  # laptop: the profile rows' width (his "make it bigger", 10 Dec)
     blocks = [art("UDAYAN WALVEKAR", font)] if layout == "desk1" else [art("UDAYAN", font), art("WALVEKAR", font)]
     cols = max(len(l) for b in blocks for l in b)
     cw = width / cols
