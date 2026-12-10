@@ -1,28 +1,37 @@
 #!/usr/bin/env python3
 """Draw the profile in udayan.co's own look, filling GitHub's README column, and write README.md.
 
-GitHub doesn't let a README carry its own styles, so each row (benji.org's construction, as on udayan.co: one font,
-ink and one grey, grey labels in a left column, "Name, what it is" rows) is drawn as a picture and wrapped in its
-own link. Every row comes in four versions: laptop and phone, light and dark; GitHub shows the one that fits.
+GitHub doesn't let a README carry its own styles, so each row (benji.org's construction, as on udayan.co: labels in a
+left column, "Name, what it is" rows) is drawn as a picture and wrapped in its own link. Every row comes in four
+versions: laptop and phone, light and dark; GitHub shows the one that fits.
 
-Sizes (his words, 10 Dec 2026: "The width should be full ... everything bigger"): laptop rows fill the 846px
-README column on any screen 1280px or wider (820 leaves room for a scrollbar), in 20px type; smaller screens get the 320px
-phone rows in 16px type, so nothing shrinks to unreadable and the essay pairs never break apart. Order: name banner, intro, Projects, Writing, 100 days of
-careers (every essay, inside Writing), Activity, Elsewhere.
+His words, 10 Dec 2026 (evening): "Reduce the font size to be normal. Don't do black and white. Do all white
+everywhere ... emojis, just like [steipete] for the project section ... all like DM mono font ... contributions can
+come on top ... add my Instagram". So: every word in DM Mono (embedded in each picture, only the letters it uses) at
+ordinary reading size, all in one colour (white on dark, ink on light); the orange name banner and the green squares
+are the only colour. One emoji before each project. Laptop rows fill the README column on screens 1280px or wider
+(820 leaves room for a scrollbar); smaller screens get 320px phone rows.
+Order: name banner, intro, Activity, Projects, Writing, 100 days of careers (every essay), Elsewhere.
 
 Content is read live every morning: projects and their lines (GitHub + udayan.co), articles and the careers essays
 (udayan.co), and the contribution count and squares across all three accounts.
 
+    pip install fonttools
     python3 scripts/profile_rows.py [branch]      (branch whose files the README links to; default main)
 """
 
+import base64
 import datetime as dt
 import hashlib
 import html
+import io
 import json
 import os
 import re
 import sys
+
+from fontTools import subset
+from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -36,51 +45,46 @@ BRANCH = sys.argv[1] if len(sys.argv) > 1 else "main"
 # name carries a tag from its content: a changed picture gets a new address and shows at once. (A ?v= tag doesn't
 # survive GitHub's /raw/ redirect, and direct raw.githubusercontent.com images get pulled out of their <picture>.)
 RAW = f"https://github.com/{USER}/{USER}/raw/{BRANCH}/"
-FONT = json.load(open(os.path.join(HERE, "font14.json"), encoding="utf-8"))  # measured at 14px; scaled per size
-FAMILY = "ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+FONT_FILE = os.path.join(ROOT, "fonts", "DMMono-Regular.ttf")  # Google Fonts' DM Mono, SIL Open Font License
+ADVANCE = 0.6  # DM Mono: every letter is 600/1000 of the type size wide, so line widths are exact
+FAMILY = "'DM Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+EMOJI = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"
 PHONE_UPTO = 1279  # px of screen; from 1280 up GitHub's README column is 829-846px (a 16px scrollbar takes some), so 820 fits
 
-# udayan.co's homepage proportions (580px column, 96px labels, 14/20 type, 5px row padding, 46px between sections),
-# scaled to fill GitHub's column on a laptop, and a phone version with the label above its list.
-DESK = {"key": "desk", "w": 820, "label": 140, "size": 20, "lh": 28, "base": 21, "pad": 7, "gap": 64}
-PHONE = {"key": "phone", "w": 320, "label": 0, "size": 16, "lh": 22, "base": 17, "pad": 6, "gap": 46}
+# Laptop: 15px type (about GitHub's own README size; DM Mono reads larger than a sans at the same px), a 200px label
+# column (fits "100 days of careers"), udayan.co's proportions for padding and the space between sections.
+# Phone: 14px, the label above its list. "icon": where a project's name starts after its emoji.
+DESK = {"key": "desk", "w": 820, "label": 200, "size": 15, "lh": 24, "base": 17, "pad": 5, "gap": 48, "icon": 28}
+PHONE = {"key": "phone", "w": 320, "label": 0, "size": 14, "lh": 22, "base": 16, "pad": 5, "gap": 40, "icon": 26}
 LAYOUTS = (DESK, PHONE)
+# One colour for every word: GitHub's own text colour beside it (the sidebar's), so the rows match the page.
 THEMES = {
-    "light": {"ink": "#111111", "grey": "#000000", "grey_op": ".42", "rule": "#000000", "rule_op": ".08",
+    "light": {"ink": activity.THEMES["light"]["fg"], "rule": "#000000", "rule_op": ".08",
               "levels": activity.THEMES["light"]["levels"], "cell_line": activity.THEMES["light"]["cell_line"]},
-    "dark": {"ink": "#ecebe6", "grey": "#a09e96", "grey_op": "1", "rule": "#ffffff", "rule_op": ".1",
+    "dark": {"ink": activity.THEMES["dark"]["fg"], "rule": "#ffffff", "rule_op": ".1",
              "levels": activity.THEMES["dark"]["levels"], "cell_line": activity.THEMES["dark"]["cell_line"]},
 }
 
 
-def track(L):
-    return -0.09 * L["size"] / 14
-
-
 def width(text, L):
-    k = L["size"] / 14
-    return sum(FONT["widths"].get(ch, 7.6) * k + track(L) for ch in text)
+    return len(text) * ADVANCE * L["size"]
 
 
 def esc(text):
     return html.escape(text, quote=True)
 
 
-def wrap(segments, limit, L):
-    """Greedy word wrap across coloured segments, like a browser: [[(text, kind), ...] per line]."""
-    lines, line, used = [], [], 0.0
-    for text, kind in segments:
-        for word in re.split(r"(?<= )", text):
-            if not word:
-                continue
-            if line and used + width(word.rstrip(), L) > limit + 1:  # browsers fit up to ~1px more
-                lines.append(line)
-                line, used = [], 0.0
-                word = word.lstrip()
-            line.append((word, kind))
-            used += width(word, L)
+def wrap(text, limit, L):
+    """Greedy word wrap, like a browser: [line, ...]."""
+    lines, line = [], ""
+    for word in re.split(r"(?<= )", text):
+        if line and width((line + word).rstrip(), L) > limit:
+            lines.append(line.rstrip())
+            line = word.lstrip()
+        else:
+            line += word
     if line:
-        lines.append(line)
+        lines.append(line.rstrip())
     return lines
 
 
@@ -88,15 +92,36 @@ class Row:
     """One clickable picture: a link, alt text, and a drawing per layout: (width, height, body(theme))."""
 
     def __init__(self, href, alt):
-        self.href, self.alt, self.draw, self.src, self.inline = href, alt, {}, None, False
+        self.href, self.alt, self.draw, self.src = href, alt, {}, None
 
 
-def text_line(x, y, parts, t, anchor=None):
-    spans = "".join(
-        f'<tspan fill="{t["ink"]}">{esc(s)}</tspan>' if k == "ink"
-        else f'<tspan fill="{t["grey"]}" fill-opacity="{t["grey_op"]}">{esc(s)}</tspan>' for s, k in parts)
-    a = f' text-anchor="{anchor}"' if anchor else ""
-    return f'<text x="{x:g}" y="{y:g}"{a} xml:space="preserve">{spans}</text>'
+def text_line(x, y, text, t):
+    return f'<text x="{x:g}" y="{y:g}" fill="{t["ink"]}" xml:space="preserve">{esc(text)}</text>'
+
+
+def emoji(x, y, char):
+    return f'<text class="e" x="{x:g}" y="{y:g}">{esc(char)}</text>'
+
+
+FACES = {}
+
+
+def font_face(letters):
+    """@font-face carrying only these letters of DM Mono (a picture on GitHub can't load a font from anywhere else)."""
+    key = "".join(sorted(set(letters)))
+    if key not in FACES:
+        font = TTFont(FONT_FILE)
+        options = subset.Options()
+        options.hinting = False
+        sub = subset.Subsetter(options)
+        sub.populate(text=key)
+        sub.subset(font)
+        font.flavor = "woff"
+        buf = io.BytesIO()
+        font.save(buf)
+        FACES[key] = ("@font-face{font-family:'DM Mono';font-weight:400;"
+                      f"src:url(data:font/woff;base64,{base64.b64encode(buf.getvalue()).decode()}) format('woff')}}")
+    return FACES[key]
 
 
 def rule(y, w, t):
@@ -106,12 +131,16 @@ def rule(y, w, t):
 def svg(L, w, h, body, t, index):
     # the homepage's 45ms stagger for the rows a visitor sees first; rows further down fade in as soon as they're shown
     delay = index * 45 if index < 10 else 0
+    drawn = body(t)
+    letters = html.unescape("".join(re.findall(r'<text (?!class="e")[^>]*>([^<]*)</text>', drawn)))
+    face = font_face(letters) if letters else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:g}" height="{h:g}" viewBox="0 0 {w:g} {h:g}">'
-            f"<style>text{{font-family:{FAMILY};font-size:{L['size']}px;font-weight:450;letter-spacing:{track(L):.3f}px}}"
+            f"<style>{face}text{{font-family:{FAMILY};font-size:{L['size']}px;font-weight:400}}"
+            f".e{{font-family:{EMOJI}}}"
             "@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}"
             f".in{{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:{delay}ms}}"
             "@media (prefers-reduced-motion:reduce){.in{animation:none}}</style>"
-            f'<g class="in">{body(t)}</g></svg>')
+            f'<g class="in">{drawn}</g></svg>')
 
 
 # ---------- content ----------
@@ -137,6 +166,10 @@ def listed(url, prefix):
 
 writing = listed("https://udayan.co/writing/", "/writing/")[:5]
 essays = listed("https://udayan.co/100-days-of-careers/", "/100-days-of-careers/")
+_cmap = TTFont(FONT_FILE).getBestCmap()
+_missing = {ch for _, title in writing + essays for ch in title if ord(ch) not in _cmap and not ch.isspace()}
+if _missing:
+    print(f"::warning::DM Mono has no {''.join(sorted(_missing))}; those letters fall back to another font")
 
 totals = {}
 for login in activity.ACCOUNTS:
@@ -155,38 +188,26 @@ def lower_first(line):
 rows = []
 
 
-def label_lines(label, L):
-    return wrap([(label, "grey")], L["label"] - 16, L) if L["label"] else [[(label, "grey")]]
-
-
-def section(label, items, gap=True, above=0):
-    """items: (href, alt, laptop_parts, phone_name_parts, phone_note_parts). One row each, label on the first.
-    above: extra space above the first item (for a row that continues a section, label None)."""
-    for i, (href, alt, desk_parts, ph_name, ph_note) in enumerate(items):
-        first, last = i == 0 and label is not None, gap and i == len(items) - 1
-        lift = above if i == 0 else 0
+def section(label, items, gap=True):
+    """items: (href, alt, text, icon or None). One row each; the section's label sits on the first.
+    Laptop: label in the left column, the text wrapping beside it. Phone: label above the list."""
+    for i, (href, alt, text, icon) in enumerate(items):
+        first, last = i == 0, gap and i == len(items) - 1
         row = Row(href, alt)
         for L in LAYOUTS:
-            if L is DESK:  # label in the left column; "Name, what it is" wraps under the name
-                lab = label_lines(label, L) if first else []
-                lines = wrap(desk_parts, L["w"] - L["label"] - 24, L)
-                n = max(len(lines), len(lab))
-                h = lift + L["pad"] * 2 + L["lh"] * n + (L["gap"] if last else 0)
+            x = L["label"] + (L["icon"] if icon else 0)
+            lines = wrap(text, L["w"] - x, L)
+            top = (L["pad"] + L["lh"] + 6) if first and L is PHONE else 0
+            n = len(lines)
+            h = top + L["pad"] * 2 + L["lh"] * n + (L["gap"] if last else 0)
 
-                def body(t, L=L, lab=lab, lines=lines, lift=lift):
-                    y0 = lift + L["pad"] + L["base"]
-                    out = [text_line(0, y0 + L["lh"] * k, ln, t) for k, ln in enumerate(lab)]
-                    out += [text_line(L["label"], y0 + L["lh"] * k, ln, t) for k, ln in enumerate(lines)]
-                    return "".join(out)
-            else:  # phone: label above the list; the note on its own line(s) under the name
-                top = (L["pad"] + L["lh"] + 6) if first else lift
-                lines = wrap(ph_name, L["w"] - 8, L) + (wrap(ph_note, L["w"], L) if ph_note else [])
-                h = top + L["pad"] * 2 + L["lh"] * len(lines) + (L["gap"] if last else 0)
-
-                def body(t, L=L, top=top, lines=lines, first=first):
-                    out = [text_line(0, L["pad"] + L["base"], [(label, "grey")], t)] if first else []
-                    out += [text_line(0, top + L["pad"] + L["base"] + L["lh"] * k, ln, t) for k, ln in enumerate(lines)]
-                    return "".join(out)
+            def body(t, L=L, x=x, lines=lines, top=top, first=first, icon=icon):
+                y0 = top + L["pad"] + L["base"]
+                out = [text_line(0, (L["pad"] + L["base"]) if L is PHONE else y0, label, t)] if first else []
+                if icon:
+                    out.append(emoji(L["label"], y0, icon))
+                out += [text_line(x, y0 + L["lh"] * k, ln, t) for k, ln in enumerate(lines)]
+                return "".join(out)
             row.draw[L["key"]] = (L["w"], h, body)
         rows.append(row)
 
@@ -196,69 +217,31 @@ banner = Row("https://udayan.co", "Udayan Walvekar")
 banner.src = "banner/"
 rows.append(banner)
 
-# 2. The role, then the statement and its note, then udayan.co's hairline (the old About section, now the intro)
+# 2. The role, then the statement and its note, then udayan.co's hairline
 role = Row("https://growthx.club", "Co-founder & CEO, GrowthX")
 for L in LAYOUTS:
     def body(t, L=L):
-        return text_line(0, 18 + L["base"], [("Co-founder & CEO, GrowthX", "grey")], t)
-    role.draw[L["key"]] = (L["w"], 18 + L["lh"], body)
+        return text_line(0, 18 + L["base"], "Co-founder & CEO, GrowthX", t)
+    role.draw[L["key"]] = (L["w"], 18 + L["lh"] + 10, body)  # a little air: the role and statement share one colour now
 rows.append(role)
 
 statement = "I build products, and the distribution that gets them used."
 note = "Currently deep in self-improving agents, inference, and community systems."
 intro = Row("https://udayan.co/about/", f"{statement} {note}")
 for L in LAYOUTS:
-    s_lines, n_lines = wrap([(statement, "ink")], L["w"], L), wrap([(note, "grey")], L["w"], L)
-    rule_y = L["pad"] + L["lh"] * (len(s_lines) + len(n_lines)) + 28
+    lines = wrap(statement, L["w"], L) + wrap(note, L["w"], L)
+    rule_y = L["pad"] + L["lh"] * len(lines) + 24
 
-    def body(t, L=L, s_lines=s_lines, n_lines=n_lines, rule_y=rule_y):
-        out = [text_line(0, L["pad"] + L["base"] + L["lh"] * k, ln, t) for k, ln in enumerate(s_lines + n_lines)]
+    def body(t, L=L, lines=lines, rule_y=rule_y):
+        out = [text_line(0, L["pad"] + L["base"] + L["lh"] * k, ln, t) for k, ln in enumerate(lines)]
         return "".join(out) + rule(rule_y, L["w"], t)
-    intro.draw[L["key"]] = (L["w"], rule_y + 1 + L["gap"] - 4, body)
+    intro.draw[L["key"]] = (L["w"], rule_y + 1 + L["gap"] - 8, body)
 rows.append(intro)
 
-# 3. Projects (GitHub order: most recently worked on first)
-section("Projects", [(f"https://github.com/{USER}/{repo}", f"{title}, {line}",
-                      [(title, "ink"), (", " + lower_first(line), "grey")],
-                      [(title, "ink")], [(line, "grey")]) for repo, title, _, _, line, _ in projects])
-
-# 4. Writing: the newest articles (no dates), then 100 days of careers with every essay, as udayan.co keeps the series
-#    inside Writing. Essays: two columns on a laptop (pairs side by side, in order), one per row on a phone, in grey.
-section("Writing", [(url, title, [(title, "ink")], [(title, "ink")], None) for url, title in writing], gap=False)
-SERIES, SERIES_LINE = "100 days of careers", "a series about finding clarity and building a career on purpose"
-section(None, [("https://udayan.co/100-days-of-careers/", f"{SERIES}, {SERIES_LINE}",
-                [(SERIES, "ink"), (", " + SERIES_LINE, "grey")], [(SERIES, "ink")], [(SERIES_LINE[0].upper() + SERIES_LINE[1:], "grey")])],
-        gap=False, above=14)
-cw = (DESK["w"] - DESK["label"]) / 2
-pairs = [essays[i:i + 2] for i in range(0, len(essays), 2)]
-for p, pair in enumerate(pairs):
-    last = p == len(pairs) - 1
-    wrapped = [wrap([(title, "grey")], cw - 24, DESK) for _, title in pair]
-    h = DESK["pad"] * 2 + DESK["lh"] * max(len(w) for w in wrapped) + (DESK["gap"] if last else 0)
-    for c, ((url, title), lines) in enumerate(zip(pair, wrapped)):
-        row = Row(url, title)
-        row.inline = c == 0 and len(pair) == 2  # the next essay sits beside it on a laptop (and below it on a phone)
-        x0, w = (DESK["label"], DESK["label"] + cw) if c == 0 else (0, cw)
-
-        def body(t, x0=x0, lines=lines):
-            return "".join(text_line(x0, DESK["pad"] + DESK["base"] + DESK["lh"] * k, ln, t) for k, ln in enumerate(lines))
-        row.draw["desk"] = (w, h, body)
-        index = 2 * p + c
-        plines = wrap([(title, "grey")], PHONE["w"] - 8, PHONE)
-        ph = PHONE["pad"] * 2 + PHONE["lh"] * len(plines) + (PHONE["gap"] if index == len(essays) - 1 else 0)
-
-        def pbody(t, plines=plines):
-            return "".join(text_line(0, PHONE["pad"] + PHONE["base"] + PHONE["lh"] * k, ln, t) for k, ln in enumerate(plines))
-        row.draw["phone"] = (PHONE["w"], ph, pbody)
-        rows.append(row)
-
-# 6. Activity: the count, then the year's squares in GitHub's own colours, as wide as the text column
+# 3. Activity first ("contributions can come on top"): the count, then the year's squares in GitHub's own colours
 total = sum(totals.values())
-count = f"{total:,} contributions in the last year"
-across = "across my personal and GrowthX accounts"
-section("Activity", [(f"https://github.com/{USER}/{USER}", f"{count}, {across}",
-                      [(count, "ink"), (", " + across, "grey")], [(count, "ink")], [(across[0].upper() + across[1:], "grey")])],
-        gap=False)
+count = f"{total:,} contributions in the last year, across my personal and GrowthX accounts"
+section("Activity", [(f"https://github.com/{USER}/{USER}", count, count, None)], gap=False)
 squares = Row(f"https://github.com/{USER}/{USER}", "Contribution squares for the last year")
 dates = sorted(totals)
 start = dt.date.fromisoformat(dates[0])
@@ -284,13 +267,22 @@ for L in LAYOUTS:
     squares.draw[L["key"]] = (L["w"], round(L["pad"] + 4 + 6 * step + size + L["pad"] + L["gap"], 2), body)
 rows.append(squares)
 
-# 7. Elsewhere (unchanged, his "Elsewhere is fine")
+# 4. Projects (GitHub order: most recently worked on first), each with its emoji, as steipete's profile does
+section("Projects", [(f"https://github.com/{USER}/{repo}", f"{title}, {line}", f"{title}, {lower_first(line)}", icon)
+                     for repo, title, icon, _, line, _ in projects])
+
+# 5. Writing: the newest articles (no dates)
+section("Writing", [(url, title, title, None) for url, title in writing])
+
+# 6. 100 days of careers: just its name ("Don't mention the title. Just do 100 days of careers."), every essay
+section("100 days of careers", [(url, title, title, None) for url, title in essays])
+
+# 7. Elsewhere
 section("Elsewhere", [
-    ("https://x.com/udayan_w", "X, @udayan_w", [("X", "ink"), (", @udayan_w", "grey")], [("X", "ink")], [("@udayan_w", "grey")]),
-    ("https://www.linkedin.com/in/udayanw", "LinkedIn, udayanw", [("LinkedIn", "ink"), (", udayanw", "grey")],
-     [("LinkedIn", "ink")], [("udayanw", "grey")]),
-    ("https://udayan.co", "Website, udayan.co", [("Website", "ink"), (", udayan.co", "grey")],
-     [("Website", "ink")], [("udayan.co", "grey")]),
+    ("https://x.com/udayan_w", "X, @udayan_w", "X, @udayan_w", None),
+    ("https://www.linkedin.com/in/udayanw", "LinkedIn, udayanw", "LinkedIn, udayanw", None),
+    ("https://www.instagram.com/udayanwalvekar/", "Instagram, udayanwalvekar", "Instagram, udayanwalvekar", None),
+    ("https://udayan.co", "Website, udayan.co", "Website, udayan.co", None),
 ], gap=False)
 
 # ---------- write ----------
@@ -321,8 +313,7 @@ for i, row in enumerate(rows):
         f'<source media="(prefers-color-scheme: dark) and {phone}" srcset="{url("phone-dark.svg")}">'
         f'<source media="{phone}" srcset="{url("phone-light.svg")}">'
         f'<source media="(prefers-color-scheme: dark)" srcset="{url("desk-dark.svg")}">'
-        f'<img alt="{esc(row.alt)}" src="{url("desk-light.svg")}" align="top"></picture></a>'
-        + ("" if row.inline else "<br>\n"))
+        f'<img alt="{esc(row.alt)}" src="{url("desk-light.svg")}" align="top"></picture></a><br>\n')
 body_html = "".join(html_rows)
 if body_html.endswith("<br>\n"):
     body_html = body_html[: -len("<br>\n")]

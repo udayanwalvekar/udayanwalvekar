@@ -17,6 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Get the font tools (DM Mono is embedded in each row, only the letters it uses)
+        run: python3 -m pip install --quiet fonttools==4.69.1
+
       - name: Draw the rows and the README
         env:
           GITHUB_TOKEN: ${{ github.token }}

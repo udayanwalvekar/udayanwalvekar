@@ -93,27 +93,42 @@ def public_repos(skip):
     return shown
 
 
+def description_line(repo):
+    """The first sentence of the repo's GitHub description, for a project udayan.co doesn't list yet."""
+    text = " ".join((repo.get("description") or "").split())
+    if not text:
+        return None
+    first = re.split(r"(?<=[.!?])\s", text)[0].rstrip(".")
+    return first[0].upper() + first[1:]
+
+
 def projects(config):
-    """[(repo, title, emoji, group, line, stars)] in GitHub's order (most recently pushed first)."""
+    """[(repo, title, emoji, group, line, stars)] in GitHub's order (most recently pushed first).
+
+    Every public project shows (his words, 10 Dec 2026: "Not all the projects are written. That's not a good
+    thing."): its line comes from udayan.co's homepage, or from its GitHub description until the site has one."""
     by_repo, by_name, by_href = site_lines()
     out = []
     for repo in public_repos(set(config["skip"])):
         name, stars = repo["name"], repo["stargazers_count"]
-        known = config["projects"].get(name)
-        if known:
-            line = (
-                (by_repo.get(name) or (None, None))[1]
-                or by_href.get(known.get("site_href"))
-                or by_name.get(known["title"])
-            )
-            if not line:
-                stop(f"udayan.co has no line for {known['title']} ({name}); nothing changed")
-            out.append((name, known["title"], known["emoji"], known["group"], line, stars))
-        elif name in by_repo:
-            title, line = by_repo[name]
-            out.append((name, title, config["new_project_emoji"], config["groups"][-1], line, stars))
-        else:
-            print(f"::warning::{name} is public but udayan.co has no line for it yet, so it isn't shown")
+        known = config["projects"].get(name) or {}
+        title = known.get("title") or (by_repo.get(name) or (name, None))[0]
+        line = (
+            (by_repo.get(name) or (None, None))[1]
+            or by_href.get(known.get("site_href"))
+            or by_name.get(title)
+        )
+        if not line:
+            line = description_line(repo)
+            if line:
+                print(f"::notice::udayan.co has no line for {title} ({name}); showing its GitHub description")
+        if not line:
+            print(f"::warning::{name} has no udayan.co line and no GitHub description, so it isn't shown")
+            continue
+        out.append((name, title, known.get("emoji", config["new_project_emoji"]),
+                    known.get("group", config["groups"][-1]), line, stars))
+    if not out:
+        stop("no project has a line; nothing changed")
     return out
 
 
