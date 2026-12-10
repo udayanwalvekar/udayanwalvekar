@@ -56,6 +56,9 @@ def stop(message):
     sys.exit(1)
 
 
+SITE_CASING = {}  # capitalised line -> the line exactly as udayan.co's homepage prints it
+
+
 def site_lines():
     """His line for each project on udayan.co's homepage: ({repo: (name, line)}, {name: line}, {href: line})."""
     page = get(SITE + "/")
@@ -70,7 +73,8 @@ def site_lines():
         name, line = plain(name), plain(line)
         if not name or not line:
             continue
-        line = line[0].upper() + line[1:]
+        site_line, line = line, line[0].upper() + line[1:]
+        SITE_CASING[line] = site_line
         by_name[name] = line
         by_href[href] = line
         m = re.match(rf"https://github\.com/{USER}/([^/?#]+)/?$", href)

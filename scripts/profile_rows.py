@@ -104,11 +104,14 @@ projects = rr.projects(config)
 
 page = rr.get("https://udayan.co/writing/")
 writing = []
-for href, title, chapter in re.findall(
-        r'<li><a href="(/writing/[^"]+/)"[^>]*><span class="writing-title"[^>]*><span class="tip-anchor"[^>]*>'
-        r'((?:(?!</a>).)*?)<span class="tip".*?<span class="writing-chapter">([^<]*)</span>', page, re.S):
-    date = dt.datetime.strptime(rr.plain(chapter).partition(" · ")[2], "%d %b %Y")
-    writing.append(("https://udayan.co" + href, rr.plain(title), date.strftime("%b %Y")))
+for href, item in re.findall(r'<li><a href="(/writing/[^"]+/)"[^>]*>(.*?)</a></li>', page, re.S):
+    item = re.sub(r'<span class="tip"[^>]*>.*?</span>', "", item, flags=re.S)  # the "read if" line, if there is one
+    title = re.search(r'<span class="writing-title"[^>]*>(.*?)<span class="writing-chapter">', item, re.S)
+    chapter = re.search(r'<span class="writing-chapter">([^<]*)</span>', item)
+    if not title or not chapter:
+        rr.stop(f"udayan.co/writing/ changed its markup at {href}; nothing changed")
+    date = dt.datetime.strptime(rr.plain(chapter.group(1)).partition(" · ")[2], "%d %b %Y")
+    writing.append(("https://udayan.co" + href, rr.plain(title.group(1)), date.strftime("%b %Y")))
 if not writing:
     rr.stop("udayan.co/writing/ listed no articles; nothing changed")
 writing = writing[:5]
@@ -125,6 +128,9 @@ for login in activity.ACCOUNTS:
 
 
 def lower_first(line):
+    """The line as udayan.co's homepage prints it after "Name, " (its own casing); a guess only if it isn't known."""
+    if line in rr.SITE_CASING:
+        return rr.SITE_CASING[line]
     return line[0].lower() + line[1:] if len(line) > 1 and not line[1].isupper() else line
 
 

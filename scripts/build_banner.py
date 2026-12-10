@@ -108,7 +108,8 @@ def banner(font, layout, theme, colour=None):
     h = y - gap
     style = (f"<style>text{{font-family:{MONO};font-size:{cw / 0.6:.2f}px;font-weight:600}}"
              "@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}"
-             ".in{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}</style>")
+             ".in{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}"
+             "@media (prefers-reduced-motion:reduce){.in{animation:none}}</style>")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{h:.0f}" viewBox="0 0 {width} {h:.2f}">'
             f'{style}<g class="in">{"".join(body)}</g></svg>')
 
