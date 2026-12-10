@@ -2,7 +2,7 @@
 """Draw the profile in udayan.co's own look, filling GitHub's README column, and write README.md.
 
 GitHub doesn't let a README carry its own styles, so each row (benji.org's construction, as on udayan.co: labels in a
-left column, "Name, what it is" rows) is drawn as a picture and wrapped in its own link. Every row comes in four
+left column; projects as a name with its line below, other lists one item per row) is drawn as a picture and wrapped in its own link. Every row comes in four
 versions: laptop and phone, light and dark; GitHub shows the one that fits.
 
 His words, 10 Dec 2026 (evening): "Reduce the font size to be normal. Don't do black and white. Do all white
@@ -187,18 +187,20 @@ def section(label, items, gap=True, pad=None):
     Laptop: label in the left column, the text wrapping beside it. Phone: label above the list.
     Paragraphs stack (each starts a new line); pad: space above and below each item, if not the layout's own."""
     for i, (href, alt, text, icon) in enumerate(items):
-        first, last = i == 0, gap and i == len(items) - 1
+        first, end = i == 0, i == len(items) - 1
+        last = gap and end
         row = Row(href, alt)
         for L in LAYOUTS:
             p = L["pad"] if pad is None else pad[L["key"]]
+            above, below = (L["pad"] if first else p), (L["pad"] if end else p)  # the section's outer edges stay as elsewhere
             x = L["label"] + (L["icon"] if icon else 0)
             lines = [ln for para in ([text] if isinstance(text, str) else text) for ln in wrap(para, L["w"] - x, L)]
-            top = (p + L["lh"] + 6) if first and L is PHONE else 0
-            h = top + p * 2 + L["lh"] * len(lines) + (L["gap"] if last else 0)
+            top = (L["pad"] + L["lh"] + 6) if first and L is PHONE else 0
+            h = top + above + below + L["lh"] * len(lines) + (L["gap"] if last else 0)
 
-            def body(t, L=L, p=p, x=x, lines=lines, top=top, first=first, icon=icon):
-                y0 = top + p + L["base"]
-                out = [text_line(0, (p + L["base"]) if L is PHONE else y0, label, t)] if first else []
+            def body(t, L=L, above=above, x=x, lines=lines, top=top, first=first, icon=icon):
+                y0 = top + above + L["base"]
+                out = [text_line(0, (L["pad"] + L["base"]) if L is PHONE else y0, label, t)] if first else []
                 if icon:
                     out.append(emoji(L["label"], y0, icon))
                 out += [text_line(x, y0 + L["lh"] * k, ln, t) for k, ln in enumerate(lines)]
