@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Refresh the parts of README.md that should never be typed by hand.
+"""Readers for the profile: public repos (GitHub) and his line for each project (udayan.co's homepage).
+
+Since 10 Dec 2026 the README is drawn by profile_rows.py, which uses these readers. main() below refreshed the earlier
+markdown README between markers; that README is gone, so main() now stops at "no markers" and changes nothing.
+
+What it did:
 
 - Start Here and Current Projects: which public repos show and their order come from GitHub (most recently
   pushed first), with live star counts. Each project's line is read from udayan.co's homepage, so his words

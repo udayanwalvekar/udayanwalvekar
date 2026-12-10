@@ -1,7 +1,8 @@
 name: Refresh profile
 
-# Every morning: redraw the activity graph, and refresh the README's projects, star counts and writing
-# from GitHub and udayan.co. Commits only when something changed.
+# Every morning: redraw the profile in udayan.co's look (scripts/profile_rows.py) from GitHub and udayan.co:
+# projects and their lines, writing, and the contribution count and squares across all three accounts.
+# If a source can't be read the script stops before writing, and nothing is committed.
 on:
   schedule:
     - cron: "30 0 * * *" # 06:00 IST
@@ -16,23 +17,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Draw the graph
-        run: |
-          python3 scripts/activity.py "$RUNNER_TEMP"
-          mv "$RUNNER_TEMP/activity-light.svg" "$RUNNER_TEMP/activity-dark.svg" .
-
-      - name: Refresh the README lists
-        if: ${{ !cancelled() }}
+      - name: Draw the rows and the README
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/refresh_readme.py
+        run: python3 scripts/profile_rows.py
 
       - name: Commit what changed
-        if: ${{ !cancelled() }}
         run: |
-          if git diff --quiet -- activity-light.svg activity-dark.svg README.md; then echo "No change"; exit 0; fi
+          if [ -z "$(git status --porcelain -- README.md rows)" ]; then echo "No change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add activity-light.svg activity-dark.svg README.md
+          git add -A README.md rows
           git commit -m "Refresh profile"
           git push
