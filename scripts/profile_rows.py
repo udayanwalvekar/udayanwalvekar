@@ -32,6 +32,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -126,6 +127,7 @@ class Row:
         # href None: not a link (GitHub leaves an unlinked picture unclickable). br False: the next picture sits beside
         # this one. shared: a fixed file for a layout instead of a drawing (the blank spacer of the label column).
         self.href, self.alt, self.br, self.draw, self.src, self.serif, self.shared = href, alt, br, {}, None, False, {}
+        self.tip = None  # the link's hover tooltip (a title attribute: the one hover GitHub keeps)
 
 
 def text_line(x, y, text, t):
@@ -222,6 +224,17 @@ rows = []
 SPACER = {"desk": f"rows/spacer-desk-{DESK['label']}.svg", "phone": "rows/spacer-phone-0.svg"}
 
 
+def tip(href, name):
+    """Where a link goes, shown as a tooltip on hover (his "fix it", 10 Dec 2026, to the one hover GitHub allows)."""
+    url = urllib.parse.urlparse(href)
+    host = url.netloc.removeprefix("www.")
+    if host == "github.com":
+        return f"Open {name} on GitHub"
+    if host == "udayan.co":
+        return "Read on udayan.co" if url.path.strip("/") else "Open udayan.co"
+    return {"x.com": "Open on X", "linkedin.com": "Open on LinkedIn", "instagram.com": "Open on Instagram"}.get(host, f"Open {host}")
+
+
 def section(label, items, pad=None):
     """A list of links, each clickable only on its own words (his words, 10 Dec 2026: "why is the full page clickable?").
 
@@ -240,6 +253,7 @@ def section(label, items, pad=None):
     for i, (href, alt, text, icon) in enumerate(items):
         first, end = i == 0, i == len(items) - 1
         side, item = Row(None, "", br=False), Row(href, alt)
+        item.tip = tip(href, text if isinstance(text, str) else text[0])
         side.shared = {"phone": SPACER["phone"]} if first else dict(SPACER)
         for L in LAYOUTS:
             p = L["pad"] if pad is None else pad[L["key"]]
@@ -387,7 +401,8 @@ for i, row in enumerate(rows):
                f'<source media="{phone}" srcset="{url("phone-light.svg")}">'
                f'<source media="(prefers-color-scheme: dark)" srcset="{url("desk-dark.svg")}">'
                f'<img alt="{esc(row.alt)}" src="{url("desk-light.svg")}" align="top"></picture>')
-    html_rows.append((f'<a href="{esc(row.href)}">{picture}</a>' if row.href else picture) + ("<br>\n" if row.br else ""))
+    title = f' title="{esc(row.tip)}"' if row.tip else ""
+    html_rows.append((f'<a href="{esc(row.href)}"{title}>{picture}</a>' if row.href else picture) + ("<br>\n" if row.br else ""))
 body_html = "".join(html_rows)
 if body_html.endswith("<br>\n"):
     body_html = body_html[: -len("<br>\n")]
