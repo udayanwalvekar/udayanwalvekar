@@ -6,7 +6,7 @@ ink and one grey, grey labels in a left column, "Name, what it is" rows) is draw
 own link. Every row comes in four versions: laptop and phone, light and dark; GitHub shows the one that fits.
 
 Sizes (his words, 10 Dec 2026: "The width should be full ... everything bigger"): laptop rows fill the 846px
-README column on any screen 1280px or wider (840 leaves a little slack), in 20px type; smaller screens get the 320px
+README column on any screen 1280px or wider (820 leaves room for a scrollbar), in 20px type; smaller screens get the 320px
 phone rows in 16px type, so nothing shrinks to unreadable and the essay pairs never break apart. Order: name banner, intro, Projects, Writing, 100 days of
 careers (every essay, inside Writing), Activity, Elsewhere.
 
@@ -34,11 +34,11 @@ BRANCH = sys.argv[1] if len(sys.argv) > 1 else "main"
 RAW = f"https://github.com/{USER}/{USER}/raw/{BRANCH}/rows/"
 FONT = json.load(open(os.path.join(HERE, "font14.json"), encoding="utf-8"))  # measured at 14px; scaled per size
 FAMILY = "ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
-PHONE_UPTO = 1279  # px of screen; from 1280 up GitHub's README column is 846px, so laptop rows (840) always fit whole
+PHONE_UPTO = 1279  # px of screen; from 1280 up GitHub's README column is 829-846px (a 16px scrollbar takes some), so 820 fits
 
 # udayan.co's homepage proportions (580px column, 96px labels, 14/20 type, 5px row padding, 46px between sections),
 # scaled to fill GitHub's column on a laptop, and a phone version with the label above its list.
-DESK = {"key": "desk", "w": 840, "label": 140, "size": 20, "lh": 28, "base": 21, "pad": 7, "gap": 64}
+DESK = {"key": "desk", "w": 820, "label": 140, "size": 20, "lh": 28, "base": 21, "pad": 7, "gap": 64}
 PHONE = {"key": "phone", "w": 320, "label": 0, "size": 16, "lh": 22, "base": 17, "pad": 6, "gap": 46}
 LAYOUTS = (DESK, PHONE)
 THEMES = {
