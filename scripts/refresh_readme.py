@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Refresh the parts of README.md that should never be typed by hand.
+
+- Start Here and Current Projects: which public repos show and their order come from GitHub (most recently
+  pushed first), with live star counts. Each project's line is read from udayan.co's homepage, so his words
+  live in one place. How each project is grouped and its emoji are in profile.json.
+- Latest Writing: the newest articles listed on udayan.co/writing/.
+
+Each list sits between <!-- NAME:START --> and <!-- NAME:END --> in README.md; everything else is left alone.
+If a source gives nothing, the script stops and writes nothing, so a site change never publishes an empty list.
+
+    python3 scripts/refresh_readme.py          (GITHUB_TOKEN is used when set)
+"""
+
+import html
+import json
+import os
+import re
+import sys
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+USER = "udayanwalvekar"
+SITE = "https://udayan.co"
+WRITING_COUNT = 5
+
+
+def get(url, api=False):
+    headers = {"User-Agent": "profile-readme"}
+    if api:
+        headers["Accept"] = "application/vnd.github+json"
+        if os.environ.get("GITHUB_TOKEN"):
+            headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
+        return r.read().decode("utf-8")
+
+
+def plain(fragment):
+    """Visible text of an HTML fragment, with the site's non-breaking hyphens made ordinary."""
+    text = html.unescape(re.sub(r"<[^>]+>", "", fragment)).replace("‑", "-")
+    return " ".join(text.split())
+
+
+def stop(message):
+    print(f"::error::{message}")
+    sys.exit(1)
+
+
+def site_lines():
+    """His line for each project on udayan.co's homepage: ({repo: (name, line)}, {name: line})."""
+    page = get(SITE + "/")
+    by_repo, by_name = {}, {}
+    rows = re.findall(
+        r'<a class="home-row[^"]*"[^>]*href="([^"]+)"[^>]*><span class="home-name"[^>]*>([^<]+)'
+        r'<span class="home-note"[^>]*><span class="home-comma"[^>]*>, </span>((?:(?!</a>).)*?)</span></span>',
+        page,
+        re.S,
+    )
+    for href, name, line in rows:
+        name, line = plain(name), plain(line)
+        if not name or not line:
+            continue
+        line = line[0].upper() + line[1:]
+        by_name[name] = line
+        m = re.match(rf"https://github\.com/{USER}/([^/?#]+)/?$", href)
+        if m:
+            by_repo[m.group(1)] = (name, line)
+    if not by_repo:
+        stop("udayan.co's homepage listed no projects; nothing changed")
+    return by_repo, by_name
+
+
+def public_repos(skip):
+    repos = json.loads(get(f"https://api.github.com/users/{USER}/repos?per_page=100&type=owner&sort=pushed", api=True))
+    shown = [r for r in repos if not r["private"] and not r["fork"] and not r["archived"] and r["name"] not in skip]
+    if not shown:
+        stop("GitHub listed no public repos; nothing changed")
+    return shown
+
+
+def projects(config):
+    """[(repo, title, emoji, group, line, stars)] in GitHub's order (most recently pushed first)."""
+    by_repo, by_name = site_lines()
+    out = []
+    for repo in public_repos(set(config["skip"])):
+        name, stars = repo["name"], repo["stargazers_count"]
+        known = config["projects"].get(name)
+        if known:
+            line = by_name.get(known["title"]) or (by_repo.get(name) or (None, None))[1]
+            if not line:
+                stop(f"udayan.co has no line for {known['title']} ({name}); nothing changed")
+            out.append((name, known["title"], known["emoji"], known["group"], line, stars))
+        elif name in by_repo:
+            title, line = by_repo[name]
+            out.append((name, title, config["new_project_emoji"], config["groups"][-1], line, stars))
+        else:
+            print(f"::warning::{name} is public but udayan.co has no line for it yet, so it isn't shown")
+    return out
+
+
+def start_here(config, rows):
+    by_repo = {r[0]: r for r in rows}
+    lines = []
+    for name in config["start_here"]:
+        if name not in by_repo:
+            stop(f"Start Here project {name} isn't public or has no line; nothing changed")
+        _, title, emoji, _, line, stars = by_repo[name]
+        count = f" ({stars:,} stars)" if stars >= config["stars_from"] else ""
+        lines.append(f"- {emoji} **[{title}](https://github.com/{USER}/{name})**{count} - {line}")
+    return "\n".join(lines)
+
+
+def project_groups(config, rows):
+    parts = []
+    for group in config["groups"]:
+        members = [r for r in rows if r[3] == group]
+        if not members:
+            continue
+        parts.append(f"### {group}\n")
+        parts.extend(f"- {e} **[{t}](https://github.com/{USER}/{n})** - {l}" for n, t, e, _, l, _ in members)
+        parts.append("")
+    return "\n".join(parts).rstrip()
+
+
+def writing():
+    page = get(SITE + "/writing/")
+    found = re.findall(
+        r'<li><a href="(/writing/[^"]+/)"[^>]*><span class="writing-title"[^>]*><span class="tip-anchor"[^>]*>'
+        r'((?:(?!</a>).)*?)<span class="tip"',
+        page,
+        re.S,
+    )
+    articles = [(SITE + href, plain(title)) for href, title in found if plain(title)]
+    if not articles:
+        stop("udayan.co/writing/ listed no articles; nothing changed")
+    return "\n".join(f"- [{title}]({url})" for url, title in articles[:WRITING_COUNT])
+
+
+def fill(readme, name, body):
+    pattern = re.compile(rf"(<!-- {name}:START -->\n).*?(\n<!-- {name}:END -->)", re.S)
+    if not pattern.search(readme):
+        stop(f"README.md has no {name} markers; nothing changed")
+    return pattern.sub(lambda m: m.group(1) + body + m.group(2), readme)
+
+
+def main():
+    with open(os.path.join(ROOT, "profile.json"), encoding="utf-8") as f:
+        config = json.load(f)
+    path = os.path.join(ROOT, "README.md")
+    with open(path, encoding="utf-8") as f:
+        readme = f.read()
+    rows = projects(config)
+    new = fill(readme, "START-HERE", start_here(config, rows))
+    new = fill(new, "PROJECTS", project_groups(config, rows))
+    new = fill(new, "WRITING", writing())
+    if new == readme:
+        print("README unchanged")
+        return
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        f.write(new)
+    os.replace(path + ".tmp", path)
+    print("README refreshed")
+
+
+if __name__ == "__main__":
+    main()
