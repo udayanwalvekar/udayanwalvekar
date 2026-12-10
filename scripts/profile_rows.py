@@ -8,9 +8,10 @@ versions: laptop and phone, light and dark; GitHub shows the one that fits.
 His words, 10 Dec 2026 (evening): "Reduce the font size to be normal. Don't do black and white. Do all white
 everywhere ... emojis, just like [steipete] for the project section ... all like DM mono font ... contributions can
 come on top ... add my Instagram". So: every word in DM Mono (embedded in each picture, only the letters it uses) at
-ordinary reading size, all in one colour (white on dark, ink on light); the orange name banner and the green squares
-are the only colour. One emoji before each project. Laptop rows fill the README column on screens 1280px or wider
-(820 leaves room for a scrollbar); smaller screens get 320px phone rows.
+ordinary reading size, except the intro, in Instrument Serif (his pick, 10 Dec 2026); all in one colour (white on
+dark, ink on light); the orange name banner and the green squares are the only colour. One emoji before each
+project. Laptop rows fill the README column on screens 1280px or wider (820 leaves room for a scrollbar); smaller
+screens get 320px phone rows.
 Order: name banner, intro, Activity, Projects, Writing, 100 days of careers (every essay), Elsewhere.
 
 Content is read live every morning: projects and their lines (GitHub + udayan.co), articles and the careers essays
@@ -48,6 +49,11 @@ RAW = f"https://github.com/{USER}/{USER}/raw/{BRANCH}/"
 FONT_FILE = os.path.join(ROOT, "fonts", "DMMono-Regular.ttf")  # Google Fonts' DM Mono, SIL Open Font License
 ADVANCE = 0.6  # DM Mono: every letter is 600/1000 of the type size wide, so line widths are exact
 FAMILY = "'DM Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+# The intro (statement + note) only: Instrument Serif, his pick from six fonts on 10 Dec 2026 ("Intro font: Instrument
+# Serif"), at 20px on a laptop and 19 on a phone, 1.6 line height, as the options page showed it. SIL Open Font License.
+SERIF_FILE = os.path.join(ROOT, "fonts", "InstrumentSerif-Regular.ttf")
+SERIF_FAMILY = "'Instrument Serif',Georgia,'Times New Roman',serif"
+SERIF_SIZE = {"desk": 20, "phone": 19}
 EMOJI = "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"
 PHONE_UPTO = 1279  # px of screen; from 1280 up GitHub's README column is 829-846px (a 16px scrollbar takes some), so 820 fits
 
@@ -70,15 +76,34 @@ def width(text, L):
     return len(text) * ADVANCE * L["size"]
 
 
+def _serif_metrics():
+    font = TTFont(SERIF_FILE)
+    upm = font["head"].unitsPerEm
+    hmtx = font["hmtx"]
+    adv = {chr(c): hmtx[g][0] / upm for c, g in font.getBestCmap().items()}
+    return adv, font["hhea"].ascent / upm, -font["hhea"].descent / upm
+
+
+SERIF_ADV, SERIF_ASC, SERIF_DESC = _serif_metrics()
+
+
+def serif_layout(L):
+    """Instrument Serif in this layout, for the intro: (line height, baseline in its line, width function)."""
+    size = SERIF_SIZE[L["key"]]
+    lh = round(size * 1.6)
+    base = round((lh - (SERIF_ASC + SERIF_DESC) * size) / 2 + SERIF_ASC * size, 1)
+    return lh, base, lambda text, _L=None: sum(SERIF_ADV.get(ch, 0.6) for ch in text) * size
+
+
 def esc(text):
     return html.escape(text, quote=True)
 
 
-def wrap(text, limit, L):
+def wrap(text, limit, L, measure=width):
     """Greedy word wrap, like a browser: [line, ...]."""
     lines, line = [], ""
     for word in re.split(r"(?<= )", text):
-        if line and width((line + word).rstrip(), L) > limit:
+        if line and measure((line + word).rstrip(), L) > limit:
             lines.append(line.rstrip())
             line = word.lstrip()
         else:
@@ -92,7 +117,7 @@ class Row:
     """One clickable picture: a link, alt text, and a drawing per layout: (width, height, body(theme))."""
 
     def __init__(self, href, alt):
-        self.href, self.alt, self.draw, self.src = href, alt, {}, None
+        self.href, self.alt, self.draw, self.src, self.serif = href, alt, {}, None, False
 
 
 def text_line(x, y, text, t):
@@ -106,20 +131,20 @@ def emoji(x, y, char):
 FACES = {}
 
 
-def font_face(letters):
-    """@font-face carrying only these letters of DM Mono (a picture on GitHub can't load a font from anywhere else)."""
-    key = "".join(sorted(set(letters)))
+def font_face(letters, file=FONT_FILE, family="DM Mono"):
+    """@font-face carrying only these letters of the font (a picture on GitHub can't load a font from anywhere else)."""
+    key = (file, "".join(sorted(set(letters))))
     if key not in FACES:
-        font = TTFont(FONT_FILE, recalcTimestamp=False)  # same letters, same bytes: an unchanged row keeps its name
+        font = TTFont(file, recalcTimestamp=False)  # same letters, same bytes: an unchanged row keeps its name
         options = subset.Options()
         options.hinting = False
         sub = subset.Subsetter(options)
-        sub.populate(text=key)
+        sub.populate(text=key[1])
         sub.subset(font)
         font.flavor = "woff"
         buf = io.BytesIO()
         font.save(buf)
-        FACES[key] = ("@font-face{font-family:'DM Mono';font-weight:400;"
+        FACES[key] = (f"@font-face{{font-family:'{family}';font-weight:400;"
                       f"src:url(data:font/woff;base64,{base64.b64encode(buf.getvalue()).decode()}) format('woff')}}")
     return FACES[key]
 
@@ -128,14 +153,19 @@ def rule(y, w, t):
     return f'<rect x="0" y="{y}" width="{w}" height="1" fill="{t["rule"]}" fill-opacity="{t["rule_op"]}"/>'
 
 
-def svg(L, w, h, body, t, index):
+def svg(L, w, h, body, t, index, serif=False):
     # the homepage's 45ms stagger for the rows a visitor sees first; rows further down fade in as soon as they're shown
     delay = index * 45 if index < 10 else 0
     drawn = body(t)
     letters = html.unescape("".join(re.findall(r'<text (?!class="e")[^>]*>([^<]*)</text>', drawn)))
-    face = font_face(letters) if letters else ""
+    if serif:
+        face = font_face(letters, SERIF_FILE, "Instrument Serif") if letters else ""
+        family, size = SERIF_FAMILY, SERIF_SIZE[L["key"]]
+    else:
+        face = font_face(letters) if letters else ""
+        family, size = FAMILY, L["size"]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:g}" height="{h:g}" viewBox="0 0 {w:g} {h:g}">'
-            f"<style>{face}text{{font-family:{FAMILY};font-size:{L['size']}px;font-weight:400}}"
+            f"<style>{face}text{{font-family:{family};font-size:{size}px;font-weight:400}}"
             f".e{{font-family:{EMOJI}}}"
             "@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}"
             f".in{{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:{delay}ms}}"
@@ -225,12 +255,14 @@ rows.append(role)
 statement = "I build products, and the distribution that gets them used."
 note = "Currently deep in self-improving agents, inference, and community systems."
 intro = Row("https://udayan.co/about/", f"{statement} {note}")
+intro.serif = True
 for L in LAYOUTS:
-    lines = wrap(statement, L["w"], L) + wrap(note, L["w"], L)
-    rule_y = L["pad"] + L["lh"] * len(lines) + 24
+    lh, base, measure = serif_layout(L)
+    lines = wrap(statement, L["w"], L, measure) + wrap(note, L["w"], L, measure)
+    rule_y = L["pad"] + lh * len(lines) + 24
 
-    def body(t, L=L, lines=lines, rule_y=rule_y):
-        out = [text_line(0, L["pad"] + L["base"] + L["lh"] * k, ln, t) for k, ln in enumerate(lines)]
+    def body(t, L=L, lines=lines, rule_y=rule_y, lh=lh, base=base):
+        out = [text_line(0, L["pad"] + base + lh * k, ln, t) for k, ln in enumerate(lines)]
         return "".join(out) + rule(rule_y, L["w"], t)
     intro.draw[L["key"]] = (L["w"], rule_y + 1 + L["gap"] - 8, body)
 rows.append(intro)
@@ -298,7 +330,7 @@ for i, row in enumerate(rows):
             continue
         w, h, body = row.draw[L["key"]]
         for theme, t in THEMES.items():
-            content = svg(L, w, h, body, t, i)
+            content = svg(L, w, h, body, t, i, row.serif)
             name = f"{i:02d}-{L['key']}-{theme}-{hashlib.sha1(content.encode()).hexdigest()[:8]}.svg"
             with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
                 f.write(content)
