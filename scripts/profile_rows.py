@@ -2,8 +2,9 @@
 """Draw the profile in udayan.co's own look, filling GitHub's README column, and write README.md.
 
 GitHub doesn't let a README carry its own styles, so each row (benji.org's construction, as on udayan.co: labels in a
-left column; projects as a name with its line below, other lists one item per row) is drawn as a picture and wrapped in its own link. Every row comes in four
-versions: laptop and phone, light and dark; GitHub shows the one that fits.
+left column; projects as a name with its line below, other lists one item per row) is drawn as a picture. Only list
+items are links, each as wide as its words on a laptop. Every picture comes in four versions: laptop and phone, light
+and dark; GitHub shows the one that fits.
 
 His words, 10 Dec 2026 (evening): "Reduce the font size to be normal. Don't do black and white. Do all white
 everywhere ... emojis, just like [steipete] for the project section ... all like DM mono font ... contributions can
@@ -73,8 +74,12 @@ THEMES = {
 }
 
 
+DM_LETTERS = set(TTFont(FONT_FILE).getBestCmap())
+
+
 def width(text, L):
-    return len(text) * ADVANCE * L["size"]
+    # a letter DM Mono lacks (an emoji, ★, CJK) is drawn by a wider fallback font: count it as 1.3 of the type size
+    return sum(ADVANCE if ord(ch) in DM_LETTERS else 1.3 for ch in text) * L["size"]
 
 
 def _serif_metrics():
@@ -115,7 +120,7 @@ def wrap(text, limit, L, measure=width):
 
 
 class Row:
-    """One clickable picture: a link, alt text, and a drawing per layout: (width, height, body(theme))."""
+    """One picture, a link or not: href, alt text, and a drawing per layout: (width, height, body(theme))."""
 
     def __init__(self, href, alt, br=True):
         # href None: not a link (GitHub leaves an unlinked picture unclickable). br False: the next picture sits beside
@@ -199,7 +204,7 @@ def listed(url, prefix):
 
 writing = listed("https://udayan.co/writing/", "/writing/")[:5]
 essays = listed("https://udayan.co/100-days-of-careers/", "/100-days-of-careers/")
-_cmap = TTFont(FONT_FILE).getBestCmap()
+_cmap = DM_LETTERS
 _missing = {ch for text in [t for _, t in writing + essays] + [f"{p[1]}, {p[4]}" for p in projects]
             for ch in text if ord(ch) not in _cmap and not ch.isspace()}
 if _missing:
@@ -213,7 +218,8 @@ for login in activity.ACCOUNTS:
 
 # ---------- rows ----------
 rows = []
-SPACER = {"desk": "rows/spacer-desk.svg", "phone": "rows/spacer-phone.svg"}  # label column on a laptop; nothing on a phone
+# label column on a laptop, nothing on a phone; the width is in the name, so a changed width gets a new address
+SPACER = {"desk": f"rows/spacer-desk-{DESK['label']}.svg", "phone": "rows/spacer-phone-0.svg"}
 
 
 def section(label, items, pad=None):
@@ -246,7 +252,8 @@ def section(label, items, pad=None):
             if L is DESK and first:
                 side.draw["desk"] = (L["label"], h, lambda t, y0=y0: text_line(0, y0, label, t))
             # a phone keeps the full row width, so every phone row scales alike and the whole row is one tap target
-            w = math.ceil(ix + max(width(ln, L) for ln in lines)) + 1 if L is DESK else L["w"]
+            # a little room past the last letter, so a fallback glyph or rounding never clips it
+            w = min(math.ceil(ix + max(width(ln, L) for ln in lines)) + 4, L["w"] - L["label"]) if L is DESK else L["w"]
 
             def body(t, L=L, y0=y0, ix=ix, lines=lines, icon=icon):
                 out = [emoji(0, y0, icon)] if icon else []
