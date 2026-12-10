@@ -40,7 +40,10 @@ I build products, and the distribution that gets them used. Currently deep in se
 
 All my coding, across my personal and GrowthX GitHub accounts.
 
-![GitHub Contribution Graph](activity.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/activity-dark.svg">
+  <img alt="Contribution graph across my personal and GrowthX GitHub accounts" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/activity-light.svg">
+</picture>
 
 ## What I'm Doing
 
