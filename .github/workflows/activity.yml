@@ -10,7 +10,8 @@ on:
     - cron: "23 */3 * * *" # every three hours, at :23 (GitHub's busy times are on the hour)
   workflow_dispatch:
 
-# A late run can start while another is still going: queue them, so two never push at once.
+# A late run can start while another is still going: hold it until the first ends (GitHub keeps one waiting run;
+# a newer one replaces it), so two never push at once.
 concurrency:
   group: refresh-profile
   cancel-in-progress: false
@@ -23,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main # the latest main, not the commit from when a held run was triggered, so its push isn't rejected
 
       - name: Get the font tools (each row embeds its font, DM Mono or the intro's Instrument Serif, only the letters it uses)
         run: python3 -m pip install --quiet fonttools==4.69.1
