@@ -15,7 +15,7 @@ project. Laptop rows fill the README column on screens 1280px or wider (820 leav
 screens get 320px phone rows.
 Order: name banner, intro, Activity, Projects, Writing, 100 days of careers (every essay), Elsewhere.
 
-Content is read live every morning: projects and their lines (GitHub + udayan.co), articles and the careers essays
+Content is read live every three hours: projects and their lines (GitHub + udayan.co), articles and the careers essays
 (udayan.co), and the contribution count and squares across all three accounts.
 
     pip install fonttools
@@ -406,7 +406,7 @@ for i, row in enumerate(rows):
 body_html = "".join(html_rows)
 if body_html.endswith("<br>\n"):
     body_html = body_html[: -len("<br>\n")]
-readme = ("<!-- Drawn by scripts/profile_rows.py every morning, in udayan.co's look. Edit the script, not this file. -->\n\n"
+readme = ("<!-- Drawn by scripts/profile_rows.py every three hours, in udayan.co's look. Edit the script, not this file. -->\n\n"
           + body_html + "\n")
 with open(os.path.join(ROOT, "README.md") + ".tmp", "w", encoding="utf-8") as f:
     f.write(readme)

@@ -1,12 +1,19 @@
 name: Refresh profile
 
-# Every morning: redraw the profile in udayan.co's look (scripts/profile_rows.py) from GitHub and udayan.co:
+# Every three hours: redraw the profile in udayan.co's look (scripts/profile_rows.py) from GitHub and udayan.co:
 # projects and their lines, writing, and the contribution count and squares across all three accounts.
 # If a source can't be read the script stops before writing, and nothing is committed.
+# Why every three hours, not once a day: GitHub started the old 06:00 IST run 14-15 hours late (10-12 Dec 2026, so the
+# count was a day behind most of the day). Eight runs a day keep the count a few hours fresh even when GitHub runs late.
 on:
   schedule:
-    - cron: "30 0 * * *" # 06:00 IST
+    - cron: "23 */3 * * *" # every three hours, at :23 (GitHub's busy times are on the hour)
   workflow_dispatch:
+
+# A late run can start while another is still going: queue them, so two never push at once.
+concurrency:
+  group: refresh-profile
+  cancel-in-progress: false
 
 permissions:
   contents: write

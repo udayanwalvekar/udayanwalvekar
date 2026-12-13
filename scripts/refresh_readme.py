@@ -66,10 +66,19 @@ def site_lines():
     """His line for each project on udayan.co's homepage: ({repo: (name, line)}, {name: line}, {href: line})."""
     page = get(SITE + "/")
     by_repo, by_name, by_href = {}, {}, {}
+    # The 9 Dec homepage: "Name, line" rows.
     rows = re.findall(
         r'<a class="home-row[^"]*"[^>]*href="([^"]+)"[^>]*><span class="home-name"[^>]*>([^<]+)'
         r'<span class="home-note"[^>]*><span class="home-comma"[^>]*>, </span>((?:(?!</a>).)*?)</span></span>',
         page,
+        re.S,
+    )
+    # The 12 Dec homepage (Alfred look): a card per project in the Projects band, name in <h3>, line in <p>.
+    band = re.search(r'<section[^>]*\bid="projects"[^>]*>(.*?)</section>', page, re.S)
+    rows += re.findall(
+        r'<a class="h-card"[^>]*href="([^"]+)"[^>]*>(?:(?!</a>).)*?<h3[^>]*>((?:(?!</h3>).)*)</h3>'
+        r'\s*<p[^>]*>((?:(?!</p>).)*)</p>\s*</a>',
+        band.group(1) if band else "",
         re.S,
     )
     for href, name, line in rows:
