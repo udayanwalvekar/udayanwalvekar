@@ -53,9 +53,16 @@ def calendar(login):
     if not days:
         raise SystemExit(f"no calendar found for {login}")
     # If GitHub changes its markup, counts could silently read as 0: check them against the page's own total.
+    # GitHub's total and its squares can disagree by a few (13 Dec 2026: gxt-admin's squares added up to 11,203, the
+    # page said 11,211), so a gap of up to 1% (at least 10) is let through with a warning; a bigger one stops the run.
     stated = re.search(r"([\d,]+)\s+contributions?\s+in the last year", html)
-    if not stated or int(stated.group(1).replace(",", "")) != sum(days.values()):
-        raise SystemExit(f"{login}: day counts add up to {sum(days.values())}, page says {stated and stated.group(1)}")
+    if not stated:
+        raise SystemExit(f"{login}: no yearly total on the page")
+    said, added = int(stated.group(1).replace(",", "")), sum(days.values())
+    if abs(said - added) > max(10, said // 100):
+        raise SystemExit(f"{login}: day counts add up to {added:,}, page says {said:,}")
+    if said != added:
+        print(f"::warning::{login}: day counts add up to {added:,}, page says {said:,} (within 1%, drawn from the days)")
     return days
 
 
