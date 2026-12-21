@@ -1,18 +1,17 @@
 {
-  "_about": "How the profile README shows each project. The words are not here (site_href: where a project's udayan.co row links, when that isn't its GitHub repo): each line is read from udayan.co's homepage every morning (his words, one place). Which public repos show, their order (most recently pushed first) and their star counts come from GitHub. A public repo the site doesn't list yet shows its GitHub description until it does (for a repo listed here, only when its line is set to github; any other listed repo that loses its udayan.co line stops the run). Each project's emoji is drawn before its name; a new repo gets new_project_emoji until it has its own here.",
-  "start_here": ["clearshot", "getalfred", "ccd"],
+  "_about": "How the profile README shows each project. The words are not here (site_href: where a project's udayan.co row links, when that isn't its GitHub repo): each line is read from udayan.co's homepage every morning (his words, one place). Which public repos show, their order (most recently pushed first) and their star counts come from GitHub. A public repo the site doesn't list yet shows its GitHub description until it does (for a repo listed here, only when its line is set to github; any other listed repo that loses its udayan.co line stops the run). Each project's emoji goes before its name and its group is a ### heading, as on steipete's profile; a new repo gets new_project_emoji until it has its own here.",
   "stars_from": 10,
-  "groups": ["Claude Code & Codex", "Mac", "More"],
+  "groups": ["Personal AI & Mac", "Claude Code & Codex", "More"],
   "projects": {
     "clearshot": { "title": "ClearShot", "emoji": "📸", "group": "Claude Code & Codex" },
     "ccd": { "title": "CCD", "emoji": "🔀", "group": "Claude Code & Codex" },
     "tidy": { "title": "tidy", "emoji": "🏷️", "group": "Claude Code & Codex" },
     "teach": { "title": "Teach", "emoji": "🎓", "group": "Claude Code & Codex" },
     "migrate-to-sarvam": { "title": "migrate-to-sarvam", "emoji": "🧳", "group": "Claude Code & Codex" },
-    "getalfred": { "title": "Alfred", "emoji": "🤵", "group": "Mac", "site_href": "/alfred/setup/" },
-    "lfg": { "title": "LFG", "emoji": "💻", "group": "Mac" },
-    "vault": { "title": "Vault", "emoji": "🔐", "group": "Mac", "line": "github" }
+    "getalfred": { "title": "Alfred", "emoji": "🤵", "group": "Personal AI & Mac", "site_href": "/alfred/setup/" },
+    "lfg": { "title": "LFG", "emoji": "💻", "group": "Personal AI & Mac" },
+    "vault": { "title": "Vault", "emoji": "🔐", "group": "Personal AI & Mac", "line": "github" }
   },
   "new_project_emoji": "🧩",
-  "skip": ["udayanwalvekar", "zomato-mcp"]
+  "skip": ["udayanwalvekar", "zomato-mcp", "alfred-proto-f3abb843"]
 }

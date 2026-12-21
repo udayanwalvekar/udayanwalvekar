@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draw one contribution graph that adds up several GitHub accounts, in GitHub's own look.
 
-Since 10 Dec 2026 profile_rows.py uses calendar(), level() and THEMES from here for the Activity row; running this
-file still draws the full-size graph, which the README no longer shows.
+build_readme.py uses calendar(), level() and THEMES from here for the Activity squares; running this file still
+draws the full-size graph, which the README doesn't show.
 
 Reads each account's public contribution calendar (github.com/users/<name>/contributions, no token needed),
 adds the counts day by day, and writes activity-light.svg and activity-dark.svg: the calendar as GitHub draws it on

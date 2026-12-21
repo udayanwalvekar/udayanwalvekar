@@ -1,6 +1,6 @@
 name: Refresh profile
 
-# Every three hours: redraw the profile in udayan.co's look (scripts/profile_rows.py) from GitHub and udayan.co:
+# Every three hours: rewrite the profile README as text (scripts/build_readme.py) from GitHub and udayan.co:
 # projects and their lines, writing, and the contribution count and squares across all three accounts.
 # If a source can't be read the script stops before writing, and nothing is committed.
 # Why every three hours, not once a day: GitHub started the old 06:00 IST run 14-15 hours late (10-12 Dec 2026, so the
@@ -27,13 +27,10 @@ jobs:
         with:
           ref: main # the latest main, not the commit from when a held run was triggered, so its push isn't rejected
 
-      - name: Get the font tools (each row embeds its font, DM Mono or the intro's Instrument Serif, only the letters it uses)
-        run: python3 -m pip install --quiet fonttools==4.69.1
-
-      - name: Draw the rows and the README
+      - name: Write the README and the contribution squares
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/profile_rows.py
+        run: python3 scripts/build_readme.py
 
       - name: Commit what changed
         run: |

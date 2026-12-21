@@ -1,20 +1,8 @@
 #!/usr/bin/env python3
 """Readers for the profile: public repos (GitHub) and his line for each project (udayan.co's homepage).
 
-Since 10 Dec 2026 the README is drawn by profile_rows.py, which uses these readers. main() below refreshed the earlier
-markdown README between markers; that README is gone, so main() now stops at "no markers" and changes nothing.
-
-What it did:
-
-- Start Here and Current Projects: which public repos show and their order come from GitHub (most recently
-  pushed first), with live star counts. Each project's line is read from udayan.co's homepage, so his words
-  live in one place. How each project is grouped and its emoji are in profile.json.
-- Latest Writing: the newest articles listed on udayan.co/writing/.
-
-Each list sits between <!-- NAME:START --> and <!-- NAME:END --> in README.md; everything else is left alone.
-If a source gives nothing, the script stops and writes nothing, so a site change never publishes an empty list.
-
-    python3 scripts/refresh_readme.py          (GITHUB_TOKEN is used when set)
+build_readme.py uses these. If a source gives nothing, the reader stops the run before anything is written, so a site
+change never publishes an empty list.
 """
 
 import html
@@ -24,10 +12,8 @@ import re
 import sys
 import urllib.request
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 USER = "udayanwalvekar"
 SITE = "https://udayan.co"
-WRITING_COUNT = 5
 
 
 def get(url, api=False):
@@ -143,71 +129,3 @@ def projects(config):
     if not out:
         stop("no project has a line; nothing changed")
     return out
-
-
-def start_here(config, rows):
-    by_repo = {r[0]: r for r in rows}
-    lines = []
-    for name in config["start_here"]:
-        if name not in by_repo:
-            stop(f"Start Here project {name} isn't public or has no line; nothing changed")
-        _, title, emoji, _, line, stars = by_repo[name]
-        count = f" ({stars:,} stars)" if stars >= config["stars_from"] else ""
-        lines.append(f"- {emoji} **[{md(title)}](https://github.com/{USER}/{name})**{count} - {md(line)}")
-    return "\n".join(lines)
-
-
-def project_groups(config, rows):
-    parts = []
-    for group in config["groups"]:
-        members = [r for r in rows if r[3] == group]
-        if not members:
-            continue
-        parts.append(f"### {group}\n")
-        parts.extend(f"- {e} **[{md(t)}](https://github.com/{USER}/{n})** - {md(l)}" for n, t, e, _, l, _ in members)
-        parts.append("")
-    return "\n".join(parts).rstrip()
-
-
-def writing():
-    page = get(SITE + "/writing/")
-    found = re.findall(
-        r'<li><a href="(/writing/[^"]+/)"[^>]*><span class="writing-title"[^>]*><span class="tip-anchor"[^>]*>'
-        r'((?:(?!</a>).)*?)<span class="tip"',
-        page,
-        re.S,
-    )
-    articles = [(SITE + href, plain(title)) for href, title in found if plain(title)]
-    if not articles:
-        stop("udayan.co/writing/ listed no articles; nothing changed")
-    return "\n".join(f"- [{md(title)}]({url})" for url, title in articles[:WRITING_COUNT])
-
-
-def fill(readme, name, body):
-    pattern = re.compile(rf"(<!-- {name}:START -->\n).*?(\n<!-- {name}:END -->)", re.S)
-    if not pattern.search(readme):
-        stop(f"README.md has no {name} markers; nothing changed")
-    return pattern.sub(lambda m: m.group(1) + body + m.group(2), readme)
-
-
-def main():
-    with open(os.path.join(ROOT, "profile.json"), encoding="utf-8") as f:
-        config = json.load(f)
-    path = os.path.join(ROOT, "README.md")
-    with open(path, encoding="utf-8") as f:
-        readme = f.read()
-    rows = projects(config)
-    new = fill(readme, "START-HERE", start_here(config, rows))
-    new = fill(new, "PROJECTS", project_groups(config, rows))
-    new = fill(new, "WRITING", writing())
-    if new == readme:
-        print("README unchanged")
-        return
-    with open(path + ".tmp", "w", encoding="utf-8") as f:
-        f.write(new)
-    os.replace(path + ".tmp", path)
-    print("README refreshed")
-
-
-if __name__ == "__main__":
-    main()
