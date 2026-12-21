@@ -1,6 +1,6 @@
 <!-- Written by scripts/build_readme.py every few hours. Edit the script, not this file. -->
 
-<picture><source media="(prefers-color-scheme: dark) and (max-width: 1279px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/text-profile/banner/phone-dark.svg"><source media="(max-width: 1279px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/text-profile/banner/phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/text-profile/banner/desk-dark.svg"><img alt="Udayan Walvekar" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/text-profile/banner/desk-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark) and (max-width: 1279px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/banner/phone-dark.svg"><source media="(max-width: 1279px)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/banner/phone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/banner/desk-dark.svg"><img alt="Udayan Walvekar" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/banner/desk-light.svg"></picture>
 
 **Co-founder & CEO, GrowthX**
 
@@ -9,9 +9,9 @@ Currently deep in self-improving agents, inference, and community systems.
 
 ## Activity
 
-15,670 contributions in the last year, across my personal and GrowthX accounts.
+15,673 contributions in the last year, across my personal and GrowthX accounts.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/text-profile/rows/squares-dark-84d1c872.svg"><img alt="Contribution squares for the last year" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/text-profile/rows/squares-light-138eb2ba.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/squares-dark-84d1c872.svg"><img alt="Contribution squares for the last year" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/squares-light-138eb2ba.svg"></picture>
 
 ## Projects
 

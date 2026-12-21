@@ -100,7 +100,15 @@ def picture(alt, files):
     return f'<picture>{sources}<img alt="{esc(alt)}" src="{RAW}{files["desk-light"]}"></picture>'
 
 
-# ---------- content ----------
+# ---------- content (every read happens before anything is written) ----------
+# Role and intro: his words on udayan.co's homepage. Typed here, so the run stops if the homepage stops saying them
+# (he has sold GrowthX: when the site's role or intro changes, this line must change with it, not go on saying it).
+ROLE, STATEMENT = "Co-founder & CEO", "I build products, and the distribution that gets them used."
+NOTE = "Currently deep in self-improving agents, inference, and community systems."
+home = rr.plain(rr.get(SITE + "/"))
+for words in (ROLE + " of GrowthX", STATEMENT, NOTE):
+    if words not in home:
+        rr.stop(f"udayan.co's homepage no longer says \"{words}\"; update the intro in build_readme.py. Nothing changed")
 projects = rr.projects(config)
 writing = listed(SITE + "/writing/", "/writing/")[:5]
 essays = listed(SITE + "/100-days-of-careers/", "/100-days-of-careers/")
@@ -152,10 +160,8 @@ md = ["<!-- Written by scripts/build_readme.py every few hours. Edit the script,
 # 1. His name as a CLI banner (FIGlet "ANSI Shadow" in Claude Code's orange), drawn once by scripts/build_banner.py
 md += [picture("Udayan Walvekar", {f"{L}-{t}": f"banner/{L}-{t}.svg" for L in ("desk", "phone") for t in ("dark", "light")}), ""]
 
-# 2. Role and intro, his words from udayan.co's homepage
-md += ["**Co-founder & CEO, GrowthX**", "",
-       "I build products, and the distribution that gets them used.  ",
-       "Currently deep in self-improving agents, inference, and community systems.", ""]
+# 2. Role and intro (checked against the homepage above, with the other reads)
+md += [f"**{ROLE}, GrowthX**", "", STATEMENT + "  ", NOTE, ""]
 
 # 3. Activity first ("contributions can come on top", 10 Dec 2026)
 md += ["## Activity", "",
