@@ -9,7 +9,7 @@ Currently deep in self-improving agents, inference, and community systems.
 
 ## Activity
 
-15,861 contributions in the last year, across my personal and GrowthX accounts.
+15,876 contributions in the last year, across my personal and GrowthX accounts.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/squares-dark-e06bf808.svg"><img alt="Contribution squares for the last year" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/squares-light-a239f96c.svg"></picture>
 
@@ -17,8 +17,8 @@ Currently deep in self-improving agents, inference, and community systems.
 
 ### Personal AI & Mac
 
-- 🤵 [**Alfred**](https://udayan.co/alfred/setup/ "Open Alfred on udayan.co") - The most powerful assistant on your WhatsApp
 - 🔐 [**Vault**](https://github.com/udayanwalvekar/vault "Open Vault on GitHub") - Your AI agents sign in to websites with your saved passwords and authenticator codes, without ever seeing them
+- 🤵 [**Alfred**](https://udayan.co/alfred/setup/ "Open Alfred on udayan.co") - The most powerful assistant on your WhatsApp
 - 💻 [**LFG**](https://github.com/udayanwalvekar/lfg "Open LFG on GitHub") - The only way to keep your Mac lid shut without compromise, without it throttling your performance
 
 ### Claude Code & Codex
