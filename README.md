@@ -9,9 +9,9 @@ Currently deep in self-improving agents, inference, and community systems.
 
 ## Activity
 
-15,745 contributions in the last year, across my personal and GrowthX accounts.
+15,807 contributions in the last year, across my personal and GrowthX accounts.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/squares-dark-f715f996.svg"><img alt="Contribution squares for the last year" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/squares-light-f417fad7.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/squares-dark-e06bf808.svg"><img alt="Contribution squares for the last year" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/squares-light-a239f96c.svg"></picture>
 
 ## Projects
 
@@ -28,6 +28,10 @@ Currently deep in self-improving agents, inference, and community systems.
 - 📸 [**ClearShot**](https://github.com/udayanwalvekar/clearshot "Open ClearShot on GitHub") (129 stars) - The best tool to help AI understand UI screenshots
 - 🎓 [**Teach**](https://github.com/udayanwalvekar/teach "Open Teach on GitHub") - Most beautiful learning sessions on everything you build with AI
 - 🧳 [**migrate-to-sarvam**](https://github.com/udayanwalvekar/migrate-to-sarvam "Open migrate-to-sarvam on GitHub") - Moves your Claude Code setup to Sarvam Code
+
+### More
+
+- 🧩 [**telepathy**](https://github.com/udayanwalvekar/telepathy "Open telepathy on GitHub") - A Slack for agents
 
 ## Writing
 
