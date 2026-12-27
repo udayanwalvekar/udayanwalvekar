@@ -17,7 +17,7 @@ Currently deep in self-improving agents, inference, and community systems.
 
 ### Personal AI & Mac
 
-- 🔐 [**Vault**](https://github.com/udayanwalvekar/vault "Open Vault on GitHub") - Your AI agents sign in to websites with your saved passwords and authenticator codes, without ever seeing them
+- 🔐 [**Vault**](https://github.com/udayanwalvekar/vault "Open Vault on GitHub") - Give your AI agents the ability to use passwords, 2FA & important docs without looking at them directly
 - 🤵 [**Alfred**](https://udayan.co/alfred/setup/ "Open Alfred on udayan.co") - The most powerful assistant on your WhatsApp
 - 💻 [**LFG**](https://github.com/udayanwalvekar/lfg "Open LFG on GitHub") - The only way to keep your Mac lid shut without compromise, without it throttling your performance
 
