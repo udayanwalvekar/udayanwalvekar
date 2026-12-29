@@ -9,7 +9,7 @@ Currently deep in self-improving agents, inference, and community systems.
 
 ## Activity
 
-18,447 contributions in the last year, across my personal and GrowthX accounts.
+18,453 contributions in the last year, across my personal and GrowthX accounts.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/squares-dark-5f05e75c.svg"><img alt="Contribution squares for the last year" src="https://github.com/udayanwalvekar/udayanwalvekar/raw/main/rows/squares-light-97507855.svg"></picture>
 
@@ -17,7 +17,7 @@ Currently deep in self-improving agents, inference, and community systems.
 
 ### Personal AI & Mac
 
-- 🔐 [**Vault**](https://github.com/udayanwalvekar/vault "Open Vault on GitHub") - Give your AI agents the ability to use passwords, 2FA & important docs without looking at them directly
+- 🔐 [**Vault**](https://github.com/udayanwalvekar/vault "Open Vault on GitHub") - Give your AI agents the ability to use passwords, 2FA, cards & important docs without looking at them directly
 - 💻 [**LFG**](https://github.com/udayanwalvekar/lfg "Open LFG on GitHub") - The only way to keep your Mac lid shut without compromise, without it throttling your performance
 
 ### Claude Code & Codex
