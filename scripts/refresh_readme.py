@@ -50,7 +50,14 @@ def capitalise(line):
 
 def site_lines():
     """His line for each project on udayan.co's homepage: ({repo: (name, line)}, {name: line}, {href: line})."""
-    page = get(SITE + "/")
+    # Since 30 Dec 2026 udayan.co itself opens as a chat and the homepage, with its project cards, lives at /website/.
+    # Read that page first; if it is not there (the homepage is back at /), read / as before.
+    try:
+        page = get(SITE + "/website/")
+    except Exception:  # no such page: the old arrangement
+        page = ""
+    if 'class="h-card' not in page and 'class="home-row' not in page:
+        page = get(SITE + "/")
     by_repo, by_name, by_href = {}, {}, {}
     # The 9 Dec homepage: "Name, line" rows.
     rows = re.findall(
