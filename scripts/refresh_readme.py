@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 
 USER = "udayanwalvekar"
@@ -48,16 +49,8 @@ def capitalise(line):
     return line if any(c.isupper() for c in word[1:]) or word[:1].islower() and word[1:2].isupper() else line[0].upper() + line[1:]
 
 
-def site_lines():
-    """His line for each project on udayan.co's homepage: ({repo: (name, line)}, {name: line}, {href: line})."""
-    # Since 30 Dec 2026 udayan.co itself opens as a chat and the homepage, with its project cards, lives at /website/.
-    # Read that page first; if it is not there (the homepage is back at /), read / as before.
-    try:
-        page = get(SITE + "/website/")
-    except Exception:  # no such page: the old arrangement
-        page = ""
-    if 'class="h-card' not in page and 'class="home-row' not in page:
-        page = get(SITE + "/")
+def projects_on(page):
+    """The projects one page of udayan.co lists: ({repo: (name, line)}, {name: line}, {href: line})."""
     by_repo, by_name, by_href = {}, {}, {}
     # The 9 Dec homepage: "Name, line" rows.
     rows = re.findall(
@@ -84,9 +77,21 @@ def site_lines():
         m = re.match(rf"https://github\.com/{USER}/([^/?#]+)/?$", href)
         if m:
             by_repo[m.group(1)] = (name, line)
-    if not by_repo:
-        stop("udayan.co's homepage listed no projects; nothing changed")
     return by_repo, by_name, by_href
+
+
+def site_lines():
+    """His line for each project on udayan.co's homepage: ({repo: (name, line)}, {name: line}, {href: line})."""
+    # Since 30 Dec 2026 udayan.co itself opens as a chat and the homepage, with its project cards, lives at /website/.
+    # Read that page first; if it is not there or lists no projects (the homepage is back at /), read / as before.
+    for path in ("/website/", "/"):
+        try:
+            found = projects_on(get(SITE + path))
+        except urllib.error.HTTPError:  # no such page in this arrangement
+            continue
+        if found[0]:
+            return found
+    stop("udayan.co's homepage listed no projects; nothing changed")
 
 
 def public_repos(skip):
